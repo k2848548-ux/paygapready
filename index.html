@@ -1173,7 +1173,7 @@ function downloadReportCsv(){
   rows.push(['','','','']);
   rows.push(['(g) Category','Mean gap total','Mean gap base','Mean gap variable','F count','M count']);
   m.cats.forEach(function(r){ rows.push([r.cat, gapSigned(r.gapTotal), gapSigned(r.gapBase), gapSigned(r.gapVar), r.nf, r.nm]); });
-  if(S.plan==='free') rows.push(['Note','Generated with PayGapReady Free — paygapready.pages.dev']);
+  if(S.plan==='free') rows.push(['Note','Generated with PayGapReady Free — k2848548-ux.github.io/paygapready']);
   var csv = rows.map(function(r){ return r.map(function(c){ var s=String(c==null?'':c); return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; }).join(','); }).join('\n');
   downloadFile('paygap-report-' + TODAY_STR + '.csv', csv, 'text/csv');
 }
