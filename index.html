@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PayGapReady — EU Pay Transparency Starter Kit (browser-only)</title>
+<meta name="description" content="EU Pay Transparency Directive starter kit for SMEs: browser-only gender pay gap calculator (Article 9 indicators), salary band & job-ad wording generator (Article 5), pay information request tracker (Article 7) and statutory templates. Payroll data never leaves your device.">
+<style>
+:root{
+  --bg:#f3f6fa;--card:#ffffff;--ink:#0f1e2e;--muted:#5b6b7c;--line:#e2e8f0;
+  --brand:#0f766e;--brand-2:#115e59;--brand-soft:#ccfbf1;
+  --blue:#2563eb;--amber:#b45309;--amber-soft:#fef3c7;--red:#b91c1c;--red-soft:#fee2e2;
+  --green:#047857;--green-soft:#d1fae5;--violet:#4338ca;--violet-soft:#e0e7ff;--radius:14px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+h1{font-size:24px;letter-spacing:-.02em;margin:0 0 6px}
+h2{font-size:16.5px;letter-spacing:-.01em;margin:0 0 10px}
+h3{font-size:14px;margin:0 0 6px}
+p{margin:0 0 8px}
+code{background:#eef2f7;padding:1px 5px;border-radius:5px;font-size:12.5px}
+button{font:inherit;cursor:pointer}
+a{color:var(--brand)}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.lead{color:var(--muted);margin:0;max-width:760px}
+.hint{font-size:12.5px;color:var(--muted)}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar-inner{max-width:1180px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;user-select:none}
+.brand-mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#0f766e,#0e7490);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;letter-spacing:-.02em}
+.brand-name{font-weight:800;font-size:18px;letter-spacing:-.02em;line-height:1.1}
+.brand-tag{font-size:11px;color:var(--muted);font-weight:500}
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap}
+nav.tabs button{border:0;background:transparent;padding:7px 11px;border-radius:9px;font-weight:600;font-size:13.5px;color:var(--muted)}
+nav.tabs button:hover{background:#eef2f7;color:var(--ink)}
+nav.tabs button.active{background:var(--brand-soft);color:var(--brand-2)}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.top-actions select{max-width:170px}
+
+/* layout */
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 80px}
+.view{display:none}
+.view.active{display:block}
+.page-head{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px}
+.grid{display:grid;gap:16px}
+.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.cols-3,.cols-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.cols-2,.cols-3,.cols-4{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 1px 2px rgba(15,30,46,.04)}
+.card + .card{margin-top:0}
+.stack > * + *{margin-top:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.row.between{justify-content:space-between;align-items:center}
+.spacer{flex:1}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #cfd8e3;background:#fff;color:var(--ink);padding:8px 14px;border-radius:10px;font-weight:650;font-size:13.5px;line-height:1.2;transition:background .12s,border-color .12s,transform .05s;text-decoration:none}
+.btn:hover{background:#f5f8fb}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-2)}
+.btn.small{padding:5px 10px;font-size:12.5px;border-radius:8px}
+.btn.danger{color:var(--red);border-color:#fecaca}
+.btn.danger:hover{background:#fef2f2}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, nav.tabs button:focus-visible{outline:3px solid rgba(15,118,110,.35);outline-offset:1px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+
+/* forms */
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field > label, .field-label{font-size:12.5px;font-weight:650;color:var(--muted)}
+input[type=text],input[type=number],input[type=email],input[type=date],select,textarea{width:100%;padding:9px 11px;border:1px solid #cfd8e3;border-radius:10px;font:inherit;font-size:14px;background:#fff;color:var(--ink)}
+textarea{resize:vertical;min-height:84px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+input[type=file]{font-size:13px;max-width:100%}
+.checks{display:flex;flex-direction:column;gap:8px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.check input{margin-top:3px;width:16px;height:16px;accent-color:var(--brand)}
+.check.done{background:#f0fdf9;border-color:#a7f3d0}
+
+/* badges & banners */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.badge.free{background:#eef2f7;color:#475569}
+.badge.pro{background:var(--brand-soft);color:var(--brand-2)}
+.badge.advisor{background:var(--violet-soft);color:var(--violet)}
+.badge.ok{background:var(--green-soft);color:var(--green)}
+.badge.warn{background:var(--amber-soft);color:var(--amber)}
+.badge.danger{background:var(--red-soft);color:var(--red)}
+.badge.info{background:#dbeafe;color:#1d4ed8}
+.badge.gray{background:#eef2f7;color:#64748b}
+.banner{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 14px;border-radius:12px;font-size:13.5px;margin-bottom:14px}
+.banner.warn{background:var(--amber-soft);border:1px solid #fde68a;color:#78350f}
+.banner.info{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af}
+.banner.good{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46}
+
+/* KPI */
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px 17px}
+.kpi-label{font-size:11.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em;line-height:1.35}
+.kpi-val{font-size:28px;font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.kpi-val.small{font-size:20px}
+.kpi-sub{font-size:12.5px;color:var(--muted);margin-top:3px}
+.kpi.ok .kpi-val{color:var(--green)}
+.kpi.warn .kpi-val{color:var(--amber)}
+.kpi.danger .kpi-val{color:var(--red)}
+.kpi.none .kpi-val{color:#94a3b8}
+
+/* tables */
+.table-wrap{overflow-x:auto}
+.table{width:100%;border-collapse:collapse;font-size:13.5px}
+.table th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.table td{padding:8px;border-bottom:1px solid #eef2f7;vertical-align:middle}
+.table tr:last-child td{border-bottom:0}
+.table td.num,.table th.num{text-align:right;font-variant-numeric:tabular-nums}
+.table input,.table select{padding:5px 7px;font-size:13px;border-radius:8px}
+
+/* quartile bars */
+.qrow{display:grid;grid-template-columns:110px 1fr 190px;gap:10px;align-items:center;margin:7px 0;font-size:13px}
+@media(max-width:680px){.qrow{grid-template-columns:84px 1fr;}.qmeta{grid-column:1 / -1}}
+.qbar{display:flex;height:22px;border-radius:7px;overflow:hidden;background:#eef2f7}
+.qbar span{display:block;height:100%}
+.qF{background:#2563eb}.qM{background:#0f766e}.qX{background:#94a3b8}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+
+/* obligations */
+.oblig{display:flex;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.oblig .art{flex:0 0 auto;min-width:54px;height:34px;display:grid;place-items:center;border-radius:9px;background:#f1f5f9;font-weight:800;font-size:12px;color:#334155}
+.oblig.due .art{background:var(--amber-soft);color:var(--amber)}
+.oblig.none .art{background:#eef2f7;color:#64748b}
+
+/* docs */
+.doc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:26px 30px;max-width:840px;line-height:1.6}
+.doc h1{font-size:22px;margin:0 0 4px}
+.doc h2{font-size:19px;margin:16px 0 8px}
+.doc h3{font-size:15px;margin:14px 0 5px;color:#134e4a}
+.doc p{margin:7px 0}
+.doc ul,.doc ol{margin:6px 0 10px 20px;padding:0}
+.doc li{margin:3px 0}
+.doc .meta{color:var(--muted);font-size:13px;margin-bottom:12px}
+.doc table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13.5px}
+.doc th,.doc td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}
+.doc th{background:#f1f5f9}
+.doc .wm{margin-top:26px;padding-top:10px;border-top:1px dashed #cbd5e1;color:var(--muted);font-size:12px}
+.doc .disc{margin-top:8px;font-size:11.5px;color:var(--muted)}
+.doc .adv{margin-top:4px;font-size:12px;color:#334155}
+.docblock{overflow-x:auto}
+
+/* plan cards */
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:860px){.plans{grid-template-columns:1fr}}
+.plan{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.plan.featured{border:2px solid var(--brand);box-shadow:0 10px 30px -18px rgba(15,118,110,.5)}
+.plan h3{font-size:15px;margin:0}
+.plan .price{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.plan .price small{font-size:12.5px;color:var(--muted);font-weight:500;letter-spacing:0}
+.plan ul{margin:0;padding-left:18px;font-size:13px;color:#334155}
+.plan li{margin:4px 0}
+.plan .grow{flex:1}
+
+/* status list */
+.status-row{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #eef2f7}
+.status-row:last-child{border-bottom:0}
+.status-dot{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:0 0 auto}
+
+/* modal & toast */
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:flex-start;justify-content:center;padding:24px 14px;z-index:60;overflow-y:auto}
+.modal.hidden{display:none}
+.modal-card{background:#f8fafc;border-radius:18px;max-width:980px;width:100%;padding:22px;position:relative;box-shadow:0 30px 80px -20px rgba(2,6,23,.5)}
+.modal-card.narrow{max-width:520px}
+.modal-close{position:absolute;top:10px;right:12px;border:0;background:#e2e8f0;width:32px;height:32px;border-radius:50%;font-size:20px;line-height:1;color:#334155}
+.modal h2{margin-bottom:4px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#0f172a;color:#fff;padding:10px 16px;border-radius:999px;font-size:13.5px;opacity:0;pointer-events:none;transition:.2s;z-index:80;max-width:90vw}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* print */
+#printArea{display:none}
+@media print{
+  body{background:#fff}
+  .topbar, main, footer, #modal, #toast{display:none !important}
+  #printArea{display:block !important;padding:0;color:#000}
+  #printArea .printdoc{font-size:11pt;line-height:1.5;max-width:100%}
+  #printArea h1{font-size:18pt;margin:0 0 4pt}
+  #printArea h2{font-size:14pt;margin:14pt 0 5pt}
+  #printArea h3{font-size:12pt;margin:11pt 0 4pt}
+  #printArea table{width:100%;border-collapse:collapse;margin:8pt 0}
+  #printArea th,#printArea td{border:1px solid #999;padding:4pt 6pt;text-align:left;font-size:10pt}
+  #printArea ul,#printArea ol{margin:4pt 0 8pt 16pt;padding:0}
+  #printArea .wm{margin-top:18pt;padding-top:6pt;border-top:1px dashed #999;font-size:9pt;color:#444}
+  #printArea .disc{font-size:8.5pt;color:#555;margin-top:4pt}
+  #printArea .adv{font-size:9pt;color:#333}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand" role="img" aria-label="PayGapReady">
+      <div class="brand-mark">PG</div>
+      <div>
+        <div class="brand-name">PayGapReady</div>
+        <div class="brand-tag">EU Pay Transparency Starter Kit · browser-only</div>
+      </div>
+    </div>
+    <nav class="tabs" id="mainNav" aria-label="Sections">
+      <button data-tab="overview" onclick="setTab('overview')">Overview</button>
+      <button data-tab="data" onclick="setTab('data')">Pay data</button>
+      <button data-tab="report" onclick="setTab('report')">Gap report</button>
+      <button data-tab="jobads" onclick="setTab('jobads')">Job ads &amp; bands</button>
+      <button data-tab="requests" onclick="setTab('requests')">Pay requests</button>
+      <button data-tab="documents" onclick="setTab('documents')">Documents</button>
+      <button data-tab="pricing" onclick="setTab('pricing')">Pricing</button>
+    </nav>
+    <div class="top-actions">
+      <select id="profileSelect" aria-label="Company profile" onchange="onProfileSelect(this.value)"></select>
+      <span id="planBadge" class="badge free" data-testid="plan-badge">Free plan</span>
+      <button class="btn primary small" data-testid="upgrade-btn" onclick="openUpgrade('header')">Upgrade</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="view" id="view-overview"></section>
+  <section class="view" id="view-data"></section>
+  <section class="view" id="view-report"></section>
+  <section class="view" id="view-jobads"></section>
+  <section class="view" id="view-requests"></section>
+  <section class="view" id="view-documents"></section>
+  <section class="view" id="view-pricing"></section>
+</main>
+<footer class="wrap small muted" style="padding-top:0;padding-bottom:30px">
+  <div>PayGapReady prototype · Informational templates based on Directive (EU) 2023/970 — not legal advice. All pay data stays in this browser (localStorage); nothing is uploaded. Status snapshot checked 9–11 Dec 2026.</div>
+  <nav aria-label="Legal" class="footer-legal" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px">
+    <a href="terms.html">Terms</a><span aria-hidden="true" style="color:#cbd5e1">·</span><a href="privacy.html">Privacy</a><span aria-hidden="true" style="color:#cbd5e1">·</span><a href="refund.html">Refund</a>
+  </nav>
+</footer>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Upgrade" onclick="if(event.target===this)closeModal()">
+  <div class="modal-card" id="modalCard">
+    <button class="modal-close" aria-label="Close" onclick="closeModal()">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="printArea"></div>
+
+<script>
+'use strict';
+
+/* =========================================================================
+   PayGapReady — single-file prototype (no server, no external calls)
+   Data stays in localStorage. Not legal advice.
+   ========================================================================= */
+
+const LS_KEY = 'paygapready_v1';
+const PRO_KEY = 'PAYGAP-PRO-2026';
+const ADVISOR_KEY = 'PAYGAP-ADVISOR-2026';
+const SNAPSHOT_LABEL = 'Status snapshot checked 9–11 Dec 2026';
+const TODAY_STR = fmtDateISO(new Date());
+
+/* ---------- Country status snapshot (Dec 2026) ---------- */
+/* status: in_force | adopted | partial | bill | not_yet | non_eu */
+const COUNTRIES = {
+  AT:{name:'Austria', status:'not_yet', note:'Not transposed (26 Nov 2026); the 2017 Equal Treatment Act income report (section 11a GlBG) continues to apply.'},
+  BE:{name:'Belgium', status:'partial', note:'Federal bill in committee (Jun 2026); Brussels-Capital regional order of 11 Jun 2026.'},
+  BG:{name:'Bulgaria', status:'bill', note:'Government bill in parliament (submitted 11 Sep 2026).'},
+  HR:{name:'Croatia', status:'bill', note:'Draft Labour Act amendments; public consultation closed 2 Dec 2026.'},
+  CY:{name:'Cyprus', status:'not_yet', note:'No transposition confirmed at a national primary source (Oct 2026).'},
+  CZ:{name:'Czechia', status:'bill', note:'Government bill (Chamber print 300) passed second reading 26 Nov 2026.'},
+  DK:{name:'Denmark', status:'bill', note:'Bill L 68 amending the Equal Pay Act; third reading planned 28 Jan 2027.'},
+  EE:{name:'Estonia', status:'partial', note:'Employment Contracts Act amendment adopted 17 Jun 2026, published 3 Jul 2026.'},
+  FI:{name:'Finland', status:'adopted', note:'Parliament approved the implementing act 11 Nov 2026; entry into force intended 1 Jan 2027.'},
+  FR:{name:'France', status:'bill', note:'Senate bill No. 944 (accelerated procedure), first reading since 10 Sep 2026.'},
+  DE:{name:'Germany', status:'not_yet', note:'Not transposed (26 Nov 2026); the Pay Transparency Act 2017 (EntgTranspG) still applies.'},
+  GR:{name:'Greece', status:'in_force', note:'Law 5316/2026 published 6 Jul 2026; substantive obligations apply from 1 Nov 2026.'},
+  HU:{name:'Hungary', status:'not_yet', note:'Bill expected in the spring 2027 session.'},
+  IE:{name:'Ireland', status:'partial', note:'Gender Pay Gap Information Act 2021 applies; new pay transparency act planned for 2027.'},
+  IT:{name:'Italy', status:'in_force', note:'Legislative Decree No. 96 of 7 May 2026 — in force since 7 Jun 2026.'},
+  LV:{name:'Latvia', status:'not_yet', note:'No transposition confirmed (Oct 2026).'},
+  LT:{name:'Lithuania', status:'in_force', note:'Transposition measures notified; listed as fully transposed (Dec 2026).'},
+  LU:{name:'Luxembourg', status:'not_yet', note:'No act and no bill in the Chamber (Nov 2026).'},
+  MT:{name:'Malta', status:'in_force', note:'Equal Pay (Transparency and Reporting) Regulations, L.N. 173 of 2026, published 5 Jun 2026.'},
+  NL:{name:'Netherlands', status:'bill', note:'Bill 36 949 in parliament; government target 1 Jan 2027 (some timetables slipped into 2027).'},
+  PL:{name:'Poland', status:'partial', note:'Applicant pay information required since 24 Dec 2025; third government draft UC127 (Dec 2026).'},
+  PT:{name:'Portugal', status:'bill', note:'Government draft amending Law 60/2018 published 5 Aug 2026.'},
+  RO:{name:'Romania', status:'bill', note:'Bill L445/2026 sent to the Chamber of Deputies (Oct 2026).'},
+  SK:{name:'Slovakia', status:'in_force', note:'Act No. 76/2026 Z. z. — in force since 7 Jun 2026.'},
+  SI:{name:'Slovenia', status:'not_yet', note:'No transposition confirmed (Oct 2026).'},
+  ES:{name:'Spain', status:'in_force', note:'Royal Decree-law 39/2026 of 17 Nov 2026 — in force since 19 Nov 2026.'},
+  SE:{name:'Sweden', status:'not_yet', note:'No bill (Nov 2026).'},
+  GB:{name:'United Kingdom', status:'non_eu', note:'Directive does not apply. UK gender pay gap reporting (250+ employees) under the Equality Act 2010 regulations.'},
+  NO:{name:'Norway', status:'non_eu', note:'EEA: Directive not yet incorporated; existing Equality Act section 26 applies.'},
+  CH:{name:'Switzerland', status:'non_eu', note:'Directive does not apply; Gender Equality Act pay analysis rules (2020–2032).'}
+};
+const STATUS_META = {
+  in_force:{label:'In force / implementing rules', cls:'ok', dot:'#059669'},
+  adopted:{label:'Adopted — entry planned', cls:'info', dot:'#2563eb'},
+  partial:{label:'Partially in force', cls:'info', dot:'#0284c7'},
+  bill:{label:'Bill in parliament', cls:'warn', dot:'#d97706'},
+  not_yet:{label:'Not transposed yet', cls:'gray', dot:'#94a3b8'},
+  non_eu:{label:'Non-EU / different regime', cls:'gray', dot:'#94a3b8'}
+};
+
+/* ---------- Languages for job-ad wording ---------- */
+const ALL_LANGS = ['en','de','fr','es','it','nl','pl','pt'];
+const LANG_NAMES = {en:'English', de:'Deutsch', fr:'Français', es:'Español', it:'Italiano', nl:'Nederlands', pl:'Polski', pt:'Português'};
+const JOB_TEXT = {
+  en: (r,cba)=>`The gross annual salary for this position is ${r} (full-time equivalent), set on objective, gender-neutral criteria.` + (cba?` Collective agreement: ${cba}.`:''),
+  de: (r,cba)=>`Das Bruttojahresgehalt für diese Position beträgt ${r} (Vollzeitäquivalent) und basiert auf objektiven, geschlechtsneutralen Kriterien.` + (cba?` Tarifvertrag: ${cba}.`:''),
+  fr: (r,cba)=>`La rémunération annuelle brute pour ce poste est de ${r} (équivalent temps plein), déterminée selon des critères objectifs et neutres quant au genre.` + (cba?` Convention collective : ${cba}.`:''),
+  es: (r,cba)=>`El salario anual bruto para este puesto es de ${r} (jornada completa), establecido según criterios objetivos y neutros en cuanto al género.` + (cba?` Convenio colectivo: ${cba}.`:''),
+  it: (r,cba)=>`La retribuzione annua lorda per questa posizione è di ${r} (tempo pieno), definita secondo criteri obiettivi e neutri rispetto al genere.` + (cba?` Contratto collettivo: ${cba}.`:''),
+  nl: (r,cba)=>`Het bruto jaarsalaris voor deze functie is ${r} (voltijds equivalent), op basis van objectieve, genderneutrale criteria.` + (cba?` Cao: ${cba}.`:''),
+  pl: (r,cba)=>`Wynagrodzenie brutto roczne na tym stanowisku wynosi ${r} (w przeliczeniu na pełny etat), zgodnie z obiektywnymi, neutralnymi pod względem płci kryteriami.` + (cba?` Układ zbiorowy: ${cba}.`:''),
+  pt: (r,cba)=>`O salário anual bruto para esta função é de ${r} (tempo inteiro), definido com base em critérios objetivos e neutros em termos de género.` + (cba?` Convenção coletiva: ${cba}.`:''),
+  en_note: 'Also state the collective agreement where applicable (Art. 5(1)), and do not ask applicants about their pay history (Art. 5(2)).'
+};
+
+/* ---------- Gender-neutral job title flags ---------- */
+const TITLE_FLAGS = [
+  [/\bsalesm[ae]n\b/gi, 'salesman / saleswoman', 'salesperson, sales representative'],
+  [/\bchairm[ae]n\b/gi, 'chairman / chairwoman', 'chair, chairperson'],
+  [/\bfirem[ae]n\b/gi, 'fireman', 'firefighter'],
+  [/\bpolicem[ae]n\b/gi, 'policeman / policewoman', 'police officer'],
+  [/\bsteward(ess)?\b/gi, 'steward / stewardess', 'flight attendant, cabin crew'],
+  [/\bwait(er|ress)\b/gi, 'waiter / waitress', 'server, waiting staff'],
+  [/\bactress\b/gi, 'actress', 'actor, performer'],
+  [/\bbusinessm[ae]n\b/gi, 'businessman / businesswoman', 'business professional, executive'],
+  [/\bhandym[ae]n\b/gi, 'handyman', 'maintenance technician, repair technician'],
+  [/\bforem[ae]n\b/gi, 'foreman', 'supervisor, team lead'],
+  [/\bdeliverym[ae]n\b/gi, 'deliveryman', 'delivery driver'],
+  [/\bpostm[ae]n\b/gi, 'postman', 'postal worker, mail carrier'],
+  [/\bcameram[ae]n\b/gi, 'cameraman', 'camera operator'],
+  [/\bspokesm[ae]n\b/gi, 'spokesman / spokeswoman', 'spokesperson'],
+  [/\bmankind\b/gi, 'mankind', 'humanity, people'],
+  [/\bmanpower\b/gi, 'manpower', 'workforce, staffing'],
+  [/\bman[- ]?hours?\b/gi, 'man-hours', 'person-hours, work hours'],
+  [/\bmanned\b/gi, 'manned', 'staffed, crewed'],
+  [/\bcleaning lad(y|ies)\b/gi, 'cleaning lady', 'cleaner, cleaning staff'],
+  [/\bwebmaster\b/gi, 'webmaster', 'web developer'],
+  [/\bhe\/she\b|\bshe\/he\b/gi, 'he/she', 'they (or rewrite the sentence)'],
+  [/\b(rockstar|ninja|guru)\b/gi, 'rockstar / ninja / guru', 'a concrete role title (e.g. "Senior Developer")']
+];
+
+/* ---------- Article 4–10 checklist ---------- */
+const CHECK_ITEMS = [
+  {id:'cats', label:'Mapped every role into categories using skills, effort, responsibility and working conditions (Art. 4).'},
+  {id:'reps', label:'Discussed the pay structure and criteria with workers’ representatives, where they exist (Art. 4(4)).'},
+  {id:'ads', label:'Every vacancy notice now states the initial pay or pay range before any interview (Art. 5(1)).'},
+  {id:'history', label:'Recruiters and managers are instructed not to ask applicants about pay history (Art. 5(2)).'},
+  {id:'neutral', label:'Job titles and vacancy notices are gender-neutral (Art. 5(3)).'},
+  {id:'criteria', label:'Pay, pay-level and pay-progression criteria are documented and accessible to all workers (Art. 6).'},
+  {id:'requests', label:'A log and a two-month reply process exist for workers’ pay information requests (Art. 7).'},
+  {id:'notice', label:'All workers have been given the annual notice of their right to pay information (Art. 7(3)).'},
+  {id:'secrecy', label:'Contract terms that prevent workers from disclosing their own pay have been removed (Art. 7(5)).'},
+  {id:'report', label:'Article 9 indicators are calculated for the relevant reference year (if reporting applies).'},
+  {id:'five', label:'Categories with a 5% or larger average gap have been reviewed and, where unjustified, addressed (Art. 10).'}
+];
+
+/* =========================================================================
+   State & utilities
+   ========================================================================= */
+let memStore = {};
+function storageGet(k){ try{ return window.localStorage.getItem(k); }catch(e){ return Object.prototype.hasOwnProperty.call(memStore,k)?memStore[k]:null; } }
+function storageSet(k,v){ try{ window.localStorage.setItem(k,v); }catch(e){ memStore[k]=v; } }
+
+function uid(){ return 'x' + Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-3); }
+function $(sel, root){ return (root||document).querySelector(sel); }
+function $$(sel, root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+function num(v){ if(v==null) return NaN; if(typeof v==='number') return v; var s=String(v).replace(/[^0-9.\-]/g,''); if(s===''||s==='-'||s==='.') return NaN; var n=parseFloat(s); return isFinite(n)?n:NaN; }
+function fmtDateISO(d){ var y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), dd=String(d.getDate()).padStart(2,'0'); return y+'-'+m+'-'+dd; }
+function parseISO(s){ if(!s) return null; var p=String(s).split('-'); if(p.length!==3) return null; var d=new Date(Number(p[0]), Number(p[1])-1, Number(p[2])); return isNaN(d.getTime())?null:d; }
+function fmtDate(d){ if(typeof d==='string') d=parseISO(d); if(!d) return '—'; try{ return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}); }catch(e){ return fmtDateISO(d); } }
+function addMonths(d, n){ var dt=new Date(d.getTime()); var day=dt.getDate(); dt.setDate(1); dt.setMonth(dt.getMonth()+n); var last=new Date(dt.getFullYear(), dt.getMonth()+1, 0).getDate(); dt.setDate(Math.min(day,last)); return dt; }
+function daysBetween(a,b){ return Math.round((b.getTime()-a.getTime())/86400000); }
+function money(v, cur, digits){ if(v==null || !isFinite(v)) return '—'; digits = digits==null?0:digits; try{ return new Intl.NumberFormat('en-IE',{style:'currency',currency:cur||'EUR',minimumFractionDigits:digits,maximumFractionDigits:digits}).format(v); }catch(e){ return (cur||'')+' '+Number(v).toFixed(digits); } }
+function pct(x, digits){ if(x==null || !isFinite(x)) return '—'; return x.toFixed(digits==null?1:digits) + '%'; }
+function gapSigned(x){ if(x==null || !isFinite(x)) return '—'; var s = x.toFixed(1); return (x>0?'+':'') + s + '%'; }
+function gapClass(x){ if(x==null || !isFinite(x)) return 'none'; var a=Math.abs(x); return a<5 ? 'ok' : (a<10 ? 'warn' : 'danger'); }
+function gapBadge(x){ if(x==null) return '<span class="badge gray">n/a</span>'; var a=Math.abs(x); if(a<5) return '<span class="badge ok">Below 5%</span>'; return '<span class="badge warn">≥5% — review</span>'; }
+function safeArr(a){ return Array.isArray(a)?a:[]; }
+
+/* =========================================================================
+   Default state
+   ========================================================================= */
+function blankProfile(name){
+  return {
+    id: uid(),
+    company: { name: name||'', country:'DE', currency:'EUR', headcount:'', email:'' },
+    employees: [],
+    bands: [],
+    requests: [],
+    checks: {},
+    replyReqId: null
+  };
+}
+function initialState(){
+  var p = blankProfile('');
+  return {
+    version: 1,
+    plan: 'free',
+    profiles: [p],
+    activeId: p.id,
+    tab: 'overview',
+    basis: 'annual',
+    activeDoc: 'policy',
+    jobLang: 'en',
+    advisorName: ''
+  };
+}
+function loadState(){
+  var raw = storageGet(LS_KEY);
+  if(!raw) return initialState();
+  try{
+    var s = JSON.parse(raw);
+    if(!s || s.version !== 1 || !Array.isArray(s.profiles) || !s.profiles.length) return initialState();
+    if(!s.profiles.some(function(p){ return p.id===s.activeId; })) s.activeId = s.profiles[0].id;
+    return s;
+  }catch(e){ return initialState(); }
+}
+var S = loadState();
+
+function save(){ storageSet(LS_KEY, JSON.stringify(S)); }
+function profile(){ return S.profiles.filter(function(p){ return p.id===S.activeId; })[0] || S.profiles[0]; }
+
+function limits(){
+  var free = S.plan === 'free';
+  return {
+    maxEmp: free ? 25 : Infinity,
+    maxCat: free ? 3 : Infinity,
+    maxBands: free ? 1 : Infinity,
+    maxRequests: free ? 3 : Infinity,
+    langs: free ? ['en'] : ALL_LANGS.slice(),
+    maxProfiles: S.plan === 'advisor' ? Infinity : 1,
+    watermark: free
+  };
+}
+
+/* =========================================================================
+   Sample data
+   ========================================================================= */
+function makeSampleEmployees(){
+  var seed = 20261216;
+  function rnd(){ seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+  function round500(v){ return Math.round(v/500)*500; }
+  var buckets = {};
+  function add(category, sex, baseRange, varRange, pZero, hoursList){
+    var base = round500(baseRange[0] + (baseRange[1]-baseRange[0])*rnd());
+    var variable = 0;
+    if(varRange[1] > 0 && rnd() >= pZero){
+      var vp = varRange[0] + (varRange[1]-varRange[0])*rnd();
+      variable = Math.round(base*vp/100/100)*100;
+    }
+    var hours = hoursList[Math.floor(rnd()*hoursList.length)];
+    if(!buckets[category]) buckets[category] = [];
+    buckets[category].push({ sex: sex, category: category, base: base, variable: variable, hours: hours });
+  }
+  // Engineering 12 (6M / 6F)
+  for(var i=0;i<6;i++) add('Engineering','M',[54000,70000],[3,8],0.40,[40]);
+  for(var i=0;i<6;i++) add('Engineering','F',[49000,63000],[3,8],0.40,[40,40,40,32]);
+  // Design 8 (3M / 5F)
+  for(var i=0;i<3;i++) add('Design','M',[42000,53000],[2,7],0.45,[40]);
+  for(var i=0;i<5;i++) add('Design','F',[39000,48000],[2,7],0.45,[40,32,28,40,40]);
+  // Sales 9 (5M / 4F)
+  for(var i=0;i<5;i++) add('Sales','M',[40500,50000],[5,15],0.15,[40]);
+  for(var i=0;i<4;i++) add('Sales','F',[37500,46000],[5,15],0.15,[40,40,32,40]);
+  // Customer Success 7 (2M / 5F)
+  for(var i=0;i<2;i++) add('Customer Success','M',[32500,38000],[2,5],0.50,[40]);
+  for(var i=0;i<5;i++) add('Customer Success','F',[30500,35500],[2,5],0.50,[40,32,28,40,40]);
+  // Operations 6 (3M / 3F)
+  for(var i=0;i<3;i++) add('Operations','M',[31000,37000],[2,4],0.55,[40]);
+  for(var i=0;i<3;i++) add('Operations','F',[29000,34500],[2,4],0.55,[40,40,30]);
+  // Shuffle each category (deterministic) and interleave round-robin so a capped sample still contains a mix of roles and sexes
+  var cats = Object.keys(buckets);
+  cats.forEach(function(c){
+    var arr = buckets[c];
+    for(var j = arr.length - 1; j > 0; j--){ var k = Math.floor(rnd() * (j + 1)); var tmp = arr[j]; arr[j] = arr[k]; arr[k] = tmp; }
+  });
+  var out = [], idx = 0, more = true;
+  while(more){
+    more = false;
+    cats.forEach(function(c){ if(idx < buckets[c].length){ out.push(buckets[c][idx]); more = true; } });
+    idx++;
+  }
+  out.forEach(function(r, n){ r.id = uid(); r.name = 'SE-' + String(n+1).padStart(3,'0'); });
+  return out;
+}
+
+/* =========================================================================
+   Pay-gap maths
+   ========================================================================= */
+function mean(arr){ if(!arr.length) return null; var s=0; for(var i=0;i<arr.length;i++) s+=arr[i]; return s/arr.length; }
+function median(arr){ if(!arr.length) return null; var a=arr.slice().sort(function(x,y){return x-y;}); var mid=Math.floor(a.length/2); return a.length%2 ? a[mid] : (a[mid-1]+a[mid])/2; }
+function gapPct(male, female){
+  if(male==null || female==null) return null;
+  if(male===0) return null;
+  return (male - female) / male * 100;
+}
+function valFns(basis){
+  function annualHours(e){ var h = Number(e.hours); if(!isFinite(h) || h<=0) h = 40; return h*52; }
+  function scale(e){ return basis==='hourly' ? 1/annualHours(e) : 1; }
+  return {
+    total: function(e){ return ((Number(e.base)||0) + (Number(e.variable)||0)) * scale(e); },
+    base:  function(e){ return (Number(e.base)||0) * scale(e); },
+    variable: function(e){ return (Number(e.variable)||0) * scale(e); },
+    hours: annualHours
+  };
+}
+function quartileShares(emps, valFn){
+  var list = emps.map(function(e){ return { sex:e.sex, v: valFn(e) }; }).sort(function(a,b){ return a.v-b.v; });
+  var n = list.length; if(!n) return [];
+  var base = Math.floor(n/4), rem = n%4;
+  var sizes = [base + (rem>0?1:0), base + (rem>1?1:0), base + (rem>2?1:0), base + (rem>3?1:0)];
+  var idx = 0, out = [];
+  for(var q=0;q<4;q++){
+    var grp = list.slice(idx, idx+sizes[q]); idx += sizes[q];
+    var f=0,m=0,x=0;
+    grp.forEach(function(g){ if(g.sex==='F') f++; else if(g.sex==='M') m++; else x++; });
+    out.push({ q:q+1, n:grp.length, f:f, m:m, x:x,
+      fPct: grp.length ? f/grp.length*100 : 0,
+      mPct: grp.length ? m/grp.length*100 : 0,
+      xPct: grp.length ? x/grp.length*100 : 0,
+      min: grp.length ? grp[0].v : null, max: grp.length ? grp[grp.length-1].v : null });
+  }
+  return out;
+}
+function computeMetrics(emps, basis, cats){
+  var vf = valFns(basis);
+  var f = emps.filter(function(e){ return e.sex==='F'; });
+  var m = emps.filter(function(e){ return e.sex==='M'; });
+  var x = emps.filter(function(e){ return e.sex!=='F' && e.sex!=='M'; });
+
+  var mTot = m.map(vf.total), fTot = f.map(vf.total);
+  var mVar = m.map(vf.variable), fVar = f.map(vf.variable);
+
+  var meanTotM = mean(mTot), meanTotF = mean(fTot);
+  var medTotM = median(mTot), medTotF = median(fTot);
+  var meanVarM = mean(mVar), meanVarF = mean(fVar);
+  var medVarM = median(mVar), medVarF = median(fVar);
+
+  var mReceiving = mVar.filter(function(v){ return v>0; }).length;
+  var fReceiving = fVar.filter(function(v){ return v>0; }).length;
+
+  var catRows = cats.map(function(cat){
+    var sub = emps.filter(function(e){ return e.category===cat; });
+    var sf = sub.filter(function(e){ return e.sex==='F'; });
+    var sm = sub.filter(function(e){ return e.sex==='M'; });
+    var enough = sf.length>=2 && sm.length>=2;
+    var row = { cat:cat, n:sub.length, nf:sf.length, nm:sm.length, enough:enough,
+      gapTotal:null, gapBase:null, gapVar:null, meanTotalF:null, meanTotalM:null, meanBaseF:null, meanBaseM:null, meanVarF:null, meanVarM:null, flag:false };
+    if(enough){
+      row.meanTotalF = mean(sf.map(vf.total)); row.meanTotalM = mean(sm.map(vf.total));
+      row.meanBaseF = mean(sf.map(vf.base));   row.meanBaseM = mean(sm.map(vf.base));
+      row.meanVarF = mean(sf.map(vf.variable)); row.meanVarM = mean(sm.map(vf.variable));
+      row.gapTotal = gapPct(row.meanTotalM, row.meanTotalF);
+      row.gapBase = gapPct(row.meanBaseM, row.meanBaseF);
+      row.gapVar = gapPct(row.meanVarM, row.meanVarF);
+      row.flag = row.gapTotal!=null && Math.abs(row.gapTotal)>=5;
+    }
+    return row;
+  });
+  var flagged = catRows.filter(function(r){ return r.flag; });
+
+  return {
+    nF:f.length, nM:m.length, nX:x.length,
+    meanTotM:meanTotM, meanTotF:meanTotF, medTotM:medTotM, medTotF:medTotF,
+    meanVarM:meanVarM, meanVarF:meanVarF, medVarM:medVarM, medVarF:medVarF,
+    gapMean: gapPct(meanTotM, meanTotF),
+    gapMedian: gapPct(medTotM, medTotF),
+    gapVarMean: gapPct(meanVarM, meanVarF),
+    gapVarMedian: gapPct(medVarM, medVarF),
+    pctVarM: m.length ? mReceiving/m.length*100 : null,
+    pctVarF: f.length ? fReceiving/f.length*100 : null,
+    quartiles: quartileShares(emps, vf.total),
+    cats: catRows, flagged: flagged
+  };
+}
+
+/* Applies free-plan limits then computes. */
+function computeAll(p, basis){
+  var lim = limits();
+  var all = p.employees.filter(function(e){ return e && isFinite(Number(e.base)); });
+  var allCats = {};
+  all.forEach(function(e){ var c = e.category || 'Uncategorised'; allCats[c] = true; });
+  var used = all.slice(0, lim.maxEmp);
+  var counts = {};
+  used.forEach(function(e){ var c = e.category || 'Uncategorised'; counts[c] = (counts[c]||0)+1; });
+  var cats = Object.keys(counts).sort(function(a,b){ return counts[b]-counts[a] || a.localeCompare(b); });
+  if(cats.length > lim.maxCat) cats = cats.slice(0, lim.maxCat);
+  var keep = {};
+  cats.forEach(function(c){ keep[c] = true; });
+  used = used.filter(function(e){ return keep[e.category || 'Uncategorised']; });
+  var hiddenEmployees = all.length - used.length;
+  var hiddenCategories = Math.max(0, Object.keys(allCats).length - cats.length);
+  var m = computeMetrics(used, basis, cats);
+  return { used: used, cats: cats, hiddenEmployees: hiddenEmployees, hiddenCategories: hiddenCategories,
+    totalEmployees: all.length, totalCategories: Object.keys(allCats).length, m: m,
+    capped: (hiddenEmployees>0 || hiddenCategories>0) };
+}
+
+/* =========================================================================
+   Obligations & deadlines
+   ========================================================================= */
+function reportDeadline(hc){
+  hc = Number(hc) || 0;
+  if(hc >= 250) return { date:'2027-06-07', freq:'every year', label:'250+ workers' };
+  if(hc >= 150) return { date:'2027-06-07', freq:'every 3 years', label:'150–249 workers' };
+  if(hc >= 100) return { date:'2031-06-07', freq:'every 3 years', label:'100–149 workers' };
+  return null;
+}
+function daysUntil(dateStr){
+  var d = parseISO(dateStr); if(!d) return null;
+  var now = new Date(); var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return daysBetween(today, d);
+}
+function effectiveHeadcount(p){
+  var h = Number(p.company.headcount);
+  if(isFinite(h) && h > 0) return Math.round(h);
+  return p.employees.length;
+}
+
+/* =========================================================================
+   Rendering: header & tabs
+   ========================================================================= */
+function renderHeader(){
+  var badge = $('#planBadge');
+  if(S.plan === 'advisor'){ badge.className = 'badge advisor'; badge.textContent = 'Advisor plan'; }
+  else if(S.plan === 'pro'){ badge.className = 'badge pro'; badge.textContent = 'Pro plan'; }
+  else { badge.className = 'badge free'; badge.textContent = 'Free plan'; }
+
+  var sel = $('#profileSelect');
+  var opts = '';
+  if(S.plan === 'advisor'){
+    opts = S.profiles.map(function(p){
+      return '<option value="'+esc(p.id)+'"'+(p.id===S.activeId?' selected':'')+'>'+esc(p.company.name || 'Untitled company')+'</option>';
+    }).join('') + '<option value="__add">＋ New client company</option>';
+  } else {
+    var p = profile();
+    opts = '<option value="'+esc(p.id)+'" selected>'+esc(p.company.name || 'Untitled company')+'</option>'
+         + '<option value="__add">＋ New client company (Advisor)</option>';
+  }
+  sel.innerHTML = opts;
+  sel.style.display = '';
+}
+
+function setTab(t){
+  S.tab = t; save();
+  window.scrollTo(0,0);
+  render();
+}
+function render(){
+  renderHeader();
+  var tab = S.tab || 'overview';
+  $$('.view').forEach(function(v){ v.classList.toggle('active', v.id === 'view-'+tab); });
+  $$('#mainNav button').forEach(function(b){ b.classList.toggle('active', b.dataset.tab === tab); });
+  if(tab==='overview') renderOverview();
+  else if(tab==='data') renderData();
+  else if(tab==='report') renderReport();
+  else if(tab==='jobads') renderJobAds();
+  else if(tab==='requests') renderRequests();
+  else if(tab==='documents') renderDocuments();
+  else if(tab==='pricing') renderPricing();
+  // hide select when only one profile and not advisor? keep visible for discoverability
+}
+
+/* =========================================================================
+   Input handlers: company
+   ========================================================================= */
+function setCompany(field, val){
+  var p = profile();
+  if(field === 'headcount'){ val = String(val||'').trim(); if(val!=='' && (!isFinite(Number(val)) || Number(val)<0)) val=''; }
+  p.company[field] = val;
+  save(); render();
+}
+function onProfileSelect(val){
+  if(val === '__add'){
+    if(S.plan !== 'advisor'){
+      openUpgrade('profiles');
+      renderHeader();
+      return;
+    }
+    var np = blankProfile('');
+    S.profiles.push(np); S.activeId = np.id; save(); render();
+    toast('New client company added');
+    return;
+  }
+  if(S.plan !== 'advisor' && val !== S.activeId){
+    renderHeader(); return;
+  }
+  S.activeId = val; save(); render();
+}
+
+/* =========================================================================
+   OVERVIEW
+   ========================================================================= */
+function countryOptions(selected){
+  return Object.keys(COUNTRIES).map(function(k){
+    return '<option value="'+k+'"'+(k===selected?' selected':'')+'>'+esc(COUNTRIES[k].name)+'</option>';
+  }).join('');
+}
+
+function renderOverview(){
+  var p = profile(), c = p.company;
+  var hc = effectiveHeadcount(p);
+  var a = computeAll(p, S.basis);
+  var m = a.m;
+  var country = COUNTRIES[c.country] || COUNTRIES.DE;
+  var sm = STATUS_META[country.status] || STATUS_META.not_yet;
+  var dl = reportDeadline(hc);
+  var days = dl ? daysUntil(dl.date) : null;
+
+  var deadlineCard;
+  if(dl){
+    deadlineCard = '<div class="card" style="background:linear-gradient(135deg,#0f766e,#115e59);color:#fff;border:0">'
+      + '<div class="kpi-label" style="color:#a7f3d0">Next Article 9 report</div>'
+      + '<div style="font-size:30px;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px">'+fmtDate(dl.date)+'</div>'
+      + '<div style="font-size:13px;color:#ccfbf1">'+(days!=null ? (days>=0 ? days+' days left' : 'deadline passed') : '')+' · '+esc(dl.label)+' · '+esc(dl.freq)+'</div>'
+      + '<div style="font-size:12px;color:#99f6e4;margin-top:8px">Directive due date (Art. 9). National law may set different dates or thresholds.</div>'
+      + '</div>';
+  } else {
+    deadlineCard = '<div class="card">'
+      + '<div class="kpi-label">Next Article 9 report</div>'
+      + '<div style="font-size:24px;font-weight:800;margin:6px 0 2px">No EU-level report required</div>'
+      + '<div class="small muted">Fewer than 100 workers: Art. 9 reporting does not apply under the Directive (voluntary possible; national law may require it).</div>'
+      + '</div>';
+  }
+
+  var obligations = [
+    { art:'Art. 4', title:'Equal pay for equal work and work of equal value', who:'All employers', text:'Pay structures based on objective, gender-neutral criteria: skills, effort, responsibility, working conditions.', due:false },
+    { art:'Art. 5', title:'Pay range for applicants · no pay-history questions', who:'All employers', text:'Give applicants the initial pay or its range before the interview (e.g. in the job ad). Never ask about pay history. Gender-neutral job ads and titles.', due:true },
+    { art:'Art. 6', title:'Accessible pay criteria', who:'All employers', text:'Make the criteria for pay, pay levels and pay progression easily accessible to workers (Member States may exempt <50 staff from progression criteria only).', due:false },
+    { art:'Art. 7', title:'Answer pay information requests · annual notice', who:'All employers', text:'Reply to a worker’s written request within a reasonable period and at most two months. Tell all workers of this right every year. No pay-secrecy clauses.', due:true },
+    { art:'Art. 9', title:'Gender pay gap report (7 indicators)', who: dl ? dl.label : 'From 100 workers', text: dl ? ('First report due '+fmtDate(dl.date)+', then '+dl.freq+'.') : 'Below 100 workers: no EU-level reporting duty; national rules may differ.', due: !!dl },
+    { art:'Art. 10', title:'Joint pay assessment if a category has ≥5% gap', who:'Reporting employers', text:'Triggered when a report shows a ≥5% difference in average pay in any category that is not justified and not remedied within six months.', due:false }
+  ];
+
+  var oblHtml = obligations.map(function(o){
+    return '<div class="oblig'+(o.due?' due':'')+'">'
+      + '<div class="art">'+o.art+'</div>'
+      + '<div><div style="font-weight:700;font-size:13.5px">'+esc(o.title)+'</div>'
+      + '<div class="small muted">'+esc(o.who)+' — '+esc(o.text)+'</div></div></div>';
+  }).join('');
+
+  var checked = p.checks || {};
+  var doneCount = CHECK_ITEMS.filter(function(it){ return !!checked[it.id]; }).length;
+
+  var html = ''
+  + '<div class="page-head">'
+  +   '<div><h1>Compliance overview</h1><p class="lead">A 10-minute snapshot of where <strong>'+esc(c.name||'your company')+'</strong> stands under the EU Pay Transparency Directive (2023/970). Everything runs in this browser — no data is uploaded.</p></div>'
+  +   '<div class="row"><button class="btn" onclick="setTab(\'data\')">Go to pay data →</button></div>'
+  + '</div>'
+
+  + (a.capped ? cappedBanner(p) : '')
+
+  + '<div class="grid cols-4" style="margin-bottom:16px">'
+  +   '<div class="card"><div class="kpi-label">Workers on file</div><div class="kpi-val" data-testid="ov-workers">'+a.totalEmployees+'</div><div class="kpi-sub">'+a.cats.length+' categories analysed'+(a.hiddenEmployees?' · '+a.hiddenEmployees+' hidden (Free)':'')+'</div></div>'
+  +   '<div class="card"><div class="kpi-label">Mean pay gap ('+esc(S.basis)+')</div><div class="kpi-val '+(m.gapMean==null?'':gapClass(m.gapMean))+'" data-testid="ov-mean">'+gapSigned(m.gapMean)+'</div><div class="kpi-sub">men vs women, total pay</div></div>'
+  +   '<div class="card"><div class="kpi-label">Median pay gap</div><div class="kpi-val '+(m.gapMedian==null?'':gapClass(m.gapMedian))+'" data-testid="ov-median">'+gapSigned(m.gapMedian)+'</div><div class="kpi-sub">men vs women, total pay</div></div>'
+  +   '<div class="card"><div class="kpi-label">Categories ≥5% gap</div><div class="kpi-val '+(m.flagged.length?'warn':'ok')+'" data-testid="ov-flagged">'+m.flagged.length+'</div><div class="kpi-sub">of '+a.cats.length+' analysed (Art. 10 screen)</div></div>'
+  + '</div>'
+
+  + '<div class="grid cols-2" style="margin-bottom:16px;align-items:start">'
+  +   '<div class="card"><h2>Your organisation</h2>'
+  +     '<div class="grid cols-2">'
+  +       '<div class="field"><label for="coName">Company / organisation name</label><input id="coName" type="text" value="'+esc(c.name)+'" placeholder="e.g. Nordlicht Studio GmbH" onchange="setCompany(\'name\', this.value)"></div>'
+  +       '<div class="field"><label for="coEmail">HR contact email (used in letters)</label><input id="coEmail" type="email" value="'+esc(c.email)+'" placeholder="hr@company.eu" onchange="setCompany(\'email\', this.value)"></div>'
+  +       '<div class="field"><label for="coCountry">Country of the employing entity</label><select id="coCountry" onchange="setCompany(\'country\', this.value)">'+countryOptions(c.country)+'</select></div>'
+  +       '<div class="field"><label for="coCurrency">Currency</label><select id="coCurrency" onchange="setCompany(\'currency\', this.value)">'
+  +         ['EUR','USD','GBP','PLN','SEK','DKK','CHF'].map(function(x){ return '<option value="'+x+'"'+(x===c.currency?' selected':'')+'>'+x+'</option>'; }).join('')
+  +       '</select></div>'
+  +       '<div class="field"><label for="coHc">Workers (headcount) — leave blank to use data</label><input id="coHc" type="number" min="0" step="1" value="'+esc(c.headcount)+'" placeholder="'+p.employees.length+'" onchange="setCompany(\'headcount\', this.value)"></div>'
+  +     '</div>'
+  +     '<div style="margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#f8fafc">'
+  +       '<div class="row between"><div><span class="badge '+sm.cls+'">'+sm.label+'</span> <strong class="small">'+esc(country.name)+'</strong></div><span class="small muted">'+SNAPSHOT_LABEL+'</span></div>'
+  +       '<p class="small muted" style="margin:7px 0 0">'+esc(country.note)+'</p>'
+  +       '<p class="hint" style="margin:6px 0 0">A directive binds Member States; employers are bound by the national law once it is in force. Confirm your obligations with a qualified adviser.</p>'
+  +     '</div>'
+  +   '</div>'
+  +   '<div class="stack">'
+  +     deadlineCard
+  +     '<div class="card"><h2>Obligations that apply to <span data-testid="ov-hc">'+hc+'</span> worker'+(hc===1?'':'s')+'</h2><div class="grid" style="gap:10px">'+oblHtml+'</div></div>'
+  +   '</div>'
+  + '</div>'
+
+  + '<div class="card">'
+  +   '<div class="row between" style="margin-bottom:10px"><h2 style="margin:0">Readiness checklist <span class="small muted">('+doneCount+'/'+CHECK_ITEMS.length+' done)</span></h2>'
+  +   (S.plan==='advisor' ? '<div class="field" style="min-width:220px"><label for="advName">Adviser / firm name (shown on documents)</label><input id="advName" type="text" value="'+esc(S.advisorName||'')+'" placeholder="e.g. Acme HR Advisory" onchange="setAdvisorName(this.value)"></div>' : '')
+  +   '</div>'
+  +   '<div class="checks">'
+  +   CHECK_ITEMS.map(function(it){
+        var on = !!checked[it.id];
+        return '<label class="check'+(on?' done':'')+'"><input type="checkbox" '+(on?'checked':'')+' onchange="toggleCheck(\''+it.id+'\', this.checked)" data-testid="chk-'+it.id+'"><span>'+esc(it.label)+'</span></label>';
+      }).join('')
+  +   '</div>'
+  + '</div>';
+
+  $('#view-overview').innerHTML = html;
+}
+
+function toggleCheck(id, on){
+  var p = profile();
+  p.checks = p.checks || {};
+  p.checks[id] = !!on;
+  save(); render();
+}
+function setAdvisorName(v){ S.advisorName = String(v||''); save(); }
+
+function cappedBanner(p){
+  var a = computeAll(p, S.basis);
+  if(!a.capped) return '';
+  var parts = [];
+  if(a.hiddenEmployees>0) parts.push(a.hiddenEmployees + ' of ' + a.totalEmployees + ' workers');
+  if(a.hiddenCategories>0) parts.push(a.hiddenCategories + ' of ' + a.totalCategories + ' categories');
+  return '<div class="banner warn" data-testid="cap-banner"><span><strong>Free plan:</strong> analysing '+a.used.length+' workers and '+a.cats.length+' categories — '+parts.join(' and ')+' hidden. '
+    + '<button class="btn small" onclick="openUpgrade(\'limits\')">Unlock everything</button></span></div>';
+}
+
+/* =========================================================================
+   PAY DATA
+   ========================================================================= */
+function renderData(){
+  var p = profile();
+  var rows = p.employees;
+  var table;
+  if(!rows.length){
+    table = '<div style="padding:22px;text-align:center;border:1px dashed #cbd5e1;border-radius:12px;background:#f8fafc">'
+      + '<p style="font-weight:700;margin-bottom:4px">No workers yet</p>'
+      + '<p class="small muted" style="margin-bottom:12px">Load the sample company, upload a CSV, or add a worker manually. Use pseudonymous IDs (e.g. SE-001) rather than real names.</p>'
+      + '<button class="btn primary" data-testid="load-sample-empty" onclick="loadSample()">Load sample company (42 workers)</button>'
+      + '</div>';
+  } else {
+    table = '<div class="table-wrap"><table class="table" data-testid="worker-table"><thead><tr>'
+      + '<th>ID / name</th><th>Sex</th><th>Category</th><th class="num">Base (annual)</th><th class="num">Variable</th><th class="num">Hours/week</th><th></th>'
+      + '</tr></thead><tbody>'
+      + rows.map(function(e){
+          return '<tr>'
+            + '<td>'+esc(e.name || '—')+'</td>'
+            + '<td><select aria-label="Sex" onchange="setWorkerField(\''+e.id+'\',\'sex\',this.value)" style="width:74px">'
+            +   ['F','M','X'].map(function(s){ return '<option value="'+s+'"'+(e.sex===s?' selected':'')+'>'+s+'</option>'; }).join('')
+            + '</select></td>'
+            + '<td>'+esc(e.category)+'</td>'
+            + '<td class="num">'+money(Number(e.base), p.company.currency)+'</td>'
+            + '<td class="num">'+money(Number(e.variable)||0, p.company.currency)+'</td>'
+            + '<td class="num">'+(Number(e.hours)||40)+'</td>'
+            + '<td class="num"><button class="btn small danger" onclick="deleteWorker(\''+e.id+'\')" aria-label="Delete worker">✕</button></td>'
+            + '</tr>';
+        }).join('')
+      + '</tbody></table></div>'
+      + '<p class="hint" style="margin-top:8px">Showing '+rows.length+' workers'+(S.plan==='free'&&rows.length>25?' · Free plan analyses the first 25 and up to 3 categories.':'')+'. To edit a value, change the CSV and re-import, or delete and re-add the row.</p>';
+  }
+
+  var html = ''
+  + '<div class="page-head">'
+  +   '<div><h1>Pay data</h1><p class="lead">Paste or upload a payroll extract. It is processed in this tab and kept only in this browser’s local storage — nothing is sent to a server. Pseudonymise names (use staff IDs).</p></div>'
+  +   '<div class="row">'
+  +     '<button class="btn" data-testid="load-sample" onclick="loadSample()">Load sample company</button>'
+  +     '<button class="btn" onclick="downloadSampleCsv()">Download sample CSV</button>'
+  +     '<button class="btn danger" data-testid="clear-data" onclick="clearEmployees()">Clear data</button>'
+  +   '</div>'
+  + '</div>'
+  + cappedBanner(p)
+  + '<div class="grid cols-2" style="margin-bottom:16px">'
+  +   '<div class="card"><h2>Upload or paste CSV</h2>'
+  +     '<p class="hint">Required columns: <code>sex</code> (F/M), <code>category</code>, <code>base</code> (gross annual). Optional: <code>name</code>, <code>variable</code> (annual bonus), <code>hours</code> (weekly, default 40). Header row required; comma, semicolon or tab separated.</p>'
+  +     '<div class="row" style="margin:10px 0"><input type="file" id="csvFile" accept=".csv,text/csv,text/plain" onchange="importCSVFile(this)" data-testid="csv-file"></div>'
+  +     '<textarea id="csvText" rows="5" data-testid="csv-text" aria-label="CSV text" placeholder="name,sex,category,base,variable,hours&#10;SE-001,F,Design,42000,1500,40&#10;SE-002,M,Design,47000,0,40"></textarea>'
+  +     '<div class="row" style="margin-top:10px"><button class="btn primary" data-testid="csv-import" onclick="importCSVText()">Import CSV</button><span id="csvMsg" class="small muted" data-testid="csv-msg"></span></div>'
+  +   '</div>'
+  +   '<div class="card"><h2>Add a worker</h2>'
+  +     '<div class="grid cols-2">'
+  +       '<div class="field"><label for="wName">ID / name (optional)</label><input id="wName" type="text" placeholder="SE-043"></div>'
+  +       '<div class="field"><label for="wSex">Sex</label><select id="wSex"><option value="F">F — female</option><option value="M">M — male</option><option value="X">X — other / not disclosed</option></select></div>'
+  +       '<div class="field"><label for="wCat">Category / role group</label><input id="wCat" type="text" placeholder="e.g. Engineering"></div>'
+  +       '<div class="field"><label for="wBase">Annual base pay (gross)</label><input id="wBase" type="number" min="0" step="100" placeholder="45000"></div>'
+  +       '<div class="field"><label for="wVar">Annual variable pay (optional)</label><input id="wVar" type="number" min="0" step="100" placeholder="0"></div>'
+  +       '<div class="field"><label for="wHours">Contracted hours per week</label><input id="wHours" type="number" min="1" max="80" step="1" placeholder="40"></div>'
+  +     '</div>'
+  +     '<div style="margin-top:12px"><button class="btn" data-testid="add-worker" onclick="addWorker()">Add worker</button></div>'
+  +   '</div>'
+  + '</div>'
+  + '<div class="card"><div class="row between" style="margin-bottom:8px"><h2 style="margin:0">Workers <span class="muted">('+rows.length+')</span></h2></div>'+table+'</div>';
+
+  $('#view-data').innerHTML = html;
+}
+
+function loadSample(){
+  var p = profile();
+  p.employees = makeSampleEmployees();
+  var fresh = !p.company.name || p.company.name === 'My company';
+  if(fresh){
+    p.company.name = 'Lumen Studio S.r.l.';
+    p.company.country = 'IT';
+    p.company.email = 'hr@lumenstudio.example';
+    if(!p.company.currency) p.company.currency = 'EUR';
+  }
+  save(); render();
+  toast('Sample company loaded — 42 workers, 5 categories');
+}
+function clearEmployees(){
+  var p = profile(); p.employees = []; save(); render(); toast('Pay data cleared');
+}
+function deleteWorker(id){
+  var p = profile(); p.employees = p.employees.filter(function(e){ return e.id!==id; }); save(); render();
+}
+function setWorkerField(id, field, val){
+  var p = profile(); var w = p.employees.filter(function(e){ return e.id===id; })[0]; if(!w) return;
+  w[field] = val; save(); render();
+}
+function addWorker(){
+  var p = profile();
+  var base = num($('#wBase').value);
+  if(!isFinite(base) || base <= 0){ toast('Enter an annual base pay greater than 0'); return; }
+  var cat = ($('#wCat').value||'').trim() || 'Uncategorised';
+  var hours = num($('#wHours').value); if(!isFinite(hours) || hours<=0) hours = 40;
+  var variable = num($('#wVar').value); if(!isFinite(variable) || variable<0) variable = 0;
+  p.employees.push({ id: uid(), name: ($('#wName').value||'').trim() || ('W-'+String(p.employees.length+1).padStart(3,'0')), sex: $('#wSex').value||'F', category: cat, base: base, variable: variable, hours: hours });
+  save(); render(); toast('Worker added ('+p.employees.length+' total)');
+}
+
+/* ---------- CSV ---------- */
+function detectDelimiter(line){
+  var counts = {',':0,';':0,'\t':0};
+  for(var i=0;i<line.length;i++){ var ch=line[i]; if(Object.prototype.hasOwnProperty.call(counts,ch)) counts[ch]++; }
+  return Object.keys(counts).sort(function(a,b){ return counts[b]-counts[a]; })[0] || ',';
+}
+function parseCSV(text){
+  text = String(text||'').replace(/^\uFEFF/,'');
+  var firstLine = (text.split(/\r?\n/)[0]||'');
+  var delim = detectDelimiter(firstLine);
+  var rows = [], row = [], field = '', inQ = false;
+  for(var i=0;i<text.length;i++){
+    var ch = text[i];
+    if(inQ){
+      if(ch === '"'){ if(text[i+1] === '"'){ field += '"'; i++; } else inQ = false; }
+      else field += ch;
+    } else {
+      if(ch === '"') inQ = true;
+      else if(ch === delim){ row.push(field); field = ''; }
+      else if(ch === '\n'){ row.push(field); rows.push(row); row = []; field = ''; }
+      else if(ch === '\r'){ /* skip */ }
+      else field += ch;
+    }
+  }
+  if(field.length || row.length){ row.push(field); rows.push(row); }
+  return rows.filter(function(r){ return r.some(function(c){ return String(c).trim() !== ''; }); });
+}
+function mapHeaders(hdr){
+  var map = {};
+  hdr.forEach(function(h, i){
+    var k = String(h).toLowerCase().replace(/[^a-z]/g,'');
+    if(map.sex==null && /^(sex|gender|mf|maleFemale)$/i.test(k)) map.sex = i;
+    else if(map.sex==null && /(^|_)?(sex|gender)/.test(k) && k.length<=10) map.sex = i;
+    else if(map.category==null && /(category|role|jobtitle|job|group|band|function|department)/.test(k)) map.category = i;
+    else if(map.base==null && /(base|basicsalary|salary|basic|fixed|gross|annual)/.test(k)) map.base = i;
+    else if(map.variable==null && /(variable|bonus|incentive|commission|complementary|extra)/.test(k)) map.variable = i;
+    else if(map.hours==null && /(hour|weekly|fte|worktime)/.test(k)) map.hours = i;
+    else if(map.name==null && /(name|employee|staff|id|code)/.test(k)) map.name = i;
+  });
+  return map;
+}
+function parseSex(v){
+  var s = String(v||'').trim().toLowerCase();
+  if(['f','female','woman','w','여','여성'].indexOf(s)>=0) return 'F';
+  if(['m','male','man','남','남성'].indexOf(s)>=0) return 'M';
+  return 'X';
+}
+function importCSVString(str){
+  var msgEl = $('#csvMsg');
+  function fail(m){ if(msgEl){ msgEl.textContent = m; msgEl.style.color = '#b91c1c'; } toast(m); }
+  var rows = parseCSV(str);
+  if(rows.length < 2){ fail('Need a header row plus at least one worker row.'); return; }
+  var hdr = rows[0];
+  var map = mapHeaders(hdr);
+  if(map.sex==null || map.category==null || map.base==null){
+    fail('Could not find required columns (sex, category, base). Expected a header such as: name,sex,category,base,variable,hours');
+    return;
+  }
+  var out = [], skipped = 0;
+  for(var r=1;r<rows.length;r++){
+    var row = rows[r];
+    var base = num(row[map.base]);
+    if(!isFinite(base) || base <= 0){ skipped++; continue; }
+    var variable = map.variable!=null ? num(row[map.variable]) : 0; if(!isFinite(variable) || variable<0) variable = 0;
+    var hours = map.hours!=null ? num(row[map.hours]) : 40; if(!isFinite(hours) || hours<=0) hours = 40;
+    var cat = String(row[map.category]==null?'':row[map.category]).trim() || 'Uncategorised';
+    var nm = map.name!=null ? String(row[map.name]||'').trim() : '';
+    out.push({ id: uid(), name: nm || ('W-'+String(out.length+1).padStart(3,'0')), sex: parseSex(row[map.sex]), category: cat, base: base, variable: variable, hours: hours });
+  }
+  if(!out.length){ fail('No valid rows found — check that the base salary column contains numbers.'); return; }
+  var p = profile();
+  p.employees = out;
+  save(); render();
+  toast('Imported ' + out.length + ' workers' + (skipped ? ' (' + skipped + ' skipped)' : ''));
+  var m = $('#csvMsg'); if(m){ m.style.color = '#047857'; m.textContent = 'Imported ' + out.length + ' workers' + (skipped ? ', ' + skipped + ' rows skipped.' : '.'); }
+}
+function importCSVText(){
+  var t = ($('#csvText')||{}).value || '';
+  if(!t.trim()){ toast('Paste CSV text first'); return; }
+  importCSVString(t);
+}
+function importCSVFile(input){
+  var f = input.files && input.files[0]; if(!f) return;
+  var reader = new FileReader();
+  reader.onload = function(){ importCSVString(String(reader.result||'')); input.value=''; };
+  reader.onerror = function(){ toast('Could not read the file'); };
+  reader.readAsText(f);
+}
+function downloadSampleCsv(){
+  var rows = [['name','sex','category','base','variable','hours']];
+  makeSampleEmployees().forEach(function(e){ rows.push([e.name, e.sex, e.category, e.base, e.variable, e.hours]); });
+  var csv = rows.map(function(r){ return r.map(function(c){ var s=String(c); return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; }).join(','); }).join('\n');
+  downloadFile('paygapready-sample.csv', csv, 'text/csv');
+}
+function downloadFile(name, content, type){
+  try{
+    var blob = new Blob([content], {type: type||'text/plain;charset=utf-8'});
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); if(a.parentNode) a.parentNode.removeChild(a); }, 600);
+    toast('Download started: ' + name);
+  }catch(e){ toast('Download not available in this browser'); }
+}
+
+/* =========================================================================
+   GAP REPORT
+   ========================================================================= */
+function setBasis(b){ S.basis = b; save(); render(); }
+
+function kpiCard(letter, label, val, sub, cls, testid, small){
+  return '<div class="kpi '+(cls||'')+'"><div class="kpi-label">('+letter+') '+label+'</div><div class="kpi-val'+(small?' small':'')+'"'+(testid?' data-testid="'+testid+'"':'')+'>'+val+'</div><div class="kpi-sub">'+sub+'</div></div>';
+}
+
+function renderReport(){
+  var p = profile();
+  var a = computeAll(p, S.basis), m = a.m;
+  var cur = p.company.currency || 'EUR';
+
+  if(!p.employees.length){
+    $('#view-report').innerHTML = '<div class="page-head"><div><h1>Gender pay gap report</h1><p class="lead">Article 9 indicators (a)–(g) from your pay data — all calculated in your browser.</p></div></div>'
+      + '<div class="card" style="text-align:center;padding:36px"><p style="font-weight:700;margin-bottom:6px">No pay data yet</p><p class="small muted" style="margin-bottom:14px">Load the sample company or add workers to see all seven Article 9 indicators.</p><button class="btn primary" onclick="loadSample();setTab(\'report\')">Load sample company &amp; view report</button></div>';
+    return;
+  }
+
+  var hourly = S.basis === 'hourly';
+  var digits = hourly ? 2 : 0;
+  function mv(v){ return money(v, cur, digits); }
+
+  var quartilesHtml = m.quartiles.slice().reverse().map(function(q){
+    var label = q.q===4 ? 'Q4 · top' : (q.q===1 ? 'Q1 · lowest' : 'Q'+q.q);
+    return '<div class="qrow"><div>'+label+' <span class="muted">(n='+q.n+')</span></div>'
+      + '<div class="qbar" aria-label="Quartile '+q.q+'">'
+      +   '<span class="qF" style="width:'+q.fPct.toFixed(2)+'%"></span>'
+      +   '<span class="qM" style="width:'+q.mPct.toFixed(2)+'%"></span>'
+      +   '<span class="qX" style="width:'+q.xPct.toFixed(2)+'%"></span>'
+      + '</div>'
+      + '<div class="qmeta muted">F '+q.fPct.toFixed(0)+'% · M '+q.mPct.toFixed(0)+'%'+(q.x?' · X '+q.xPct.toFixed(0)+'%':'')+'</div></div>';
+  }).join('');
+
+  var catRowsHtml = m.cats.map(function(r){
+    var status, cls;
+    if(!r.enough){ status = 'Suppressed (fewer than 2 women or men)'; cls='gray'; }
+    else if(r.flag){ status = '≥5% — review / justify (Art. 10)'; cls='warn'; }
+    else { status = 'Below 5%'; cls='ok'; }
+    return '<tr><td><strong>'+esc(r.cat)+'</strong></td>'
+      + '<td class="num">'+r.nf+' F / '+r.nm+' M</td>'
+      + '<td class="num"><strong>'+gapSigned(r.gapTotal)+'</strong></td>'
+      + '<td class="num">'+gapSigned(r.gapBase)+'</td>'
+      + '<td class="num">'+gapSigned(r.gapVar)+'</td>'
+      + '<td><span class="badge '+cls+'">'+status+'</span></td></tr>';
+  }).join('');
+
+  var html = ''
+  + '<div class="page-head">'
+  +   '<div><h1>Gender pay gap report <span class="small muted">· Article 9 indicators</span></h1><p class="lead">Calculated from '+a.used.length+' workers ('+m.nF+' women, '+m.nM+' men'+(m.nX?', '+m.nX+' other/not disclosed (excluded from the gender comparison)':'')+'). Positive % = men earn more, as a share of the men’s figure.</p></div>'
+  +   '<div class="row">'
+  +     '<button class="btn" data-testid="basis-annual" onclick="setBasis(\'annual\')" style="'+(S.basis==='annual'?'border-color:#0f766e;background:#ccfbf1;color:#115e59;font-weight:700':'')+'">Annual pay</button>'
+  +     '<button class="btn" data-testid="basis-hourly" onclick="setBasis(\'hourly\')" style="'+(S.basis==='hourly'?'border-color:#0f766e;background:#ccfbf1;color:#115e59;font-weight:700':'')+'">Hourly pay</button>'
+  +     '<button class="btn primary" data-testid="print-report" onclick="printReport()">Print / Save PDF</button>'
+  +     '<button class="btn" data-testid="csv-report" onclick="downloadReportCsv()">Download CSV</button>'
+  +   '</div>'
+  + '</div>'
+  + cappedBanner(p)
+  + (m.nF<2 || m.nM<2 ? '<div class="banner info"><span>Both sexes need at least two workers with a valid salary for meaningful gap figures. Add more data or switch to the sample company.</span></div>' : '')
+
+  + '<div class="grid cols-3" style="margin-bottom:16px">'
+  +   kpiCard('a','Gender pay gap (mean)', gapSigned(m.gapMean), 'Total pay · men '+mv(m.meanTotM)+' vs women '+mv(m.meanTotF), gapClass(m.gapMean), 'kpi-mean', false)
+  +   kpiCard('c','Median gender pay gap', gapSigned(m.gapMedian), 'Total pay · men '+mv(m.medTotM)+' vs women '+mv(m.medTotF), gapClass(m.gapMedian), 'kpi-median', false)
+  +   kpiCard('b','Gap in variable components (mean)', gapSigned(m.gapVarMean), 'Bonus / commission · men '+mv(m.meanVarM)+' vs women '+mv(m.meanVarF), gapClass(m.gapVarMean), 'kpi-varmean', false)
+  +   kpiCard('d','Gap in variable components (median)', gapSigned(m.gapVarMedian), 'Bonus / commission · men '+mv(m.medVarM)+' vs women '+mv(m.medVarF), gapClass(m.gapVarMedian), 'kpi-varmedian', false)
+  +   kpiCard('e','Workers receiving variable pay', 'F '+pct(m.pctVarF)+' · M '+pct(m.pctVarM), 'Proportion of each sex receiving any complementary or variable component', 'none', 'kpi-receiving', true)
+  +   '<div class="kpi none"><div class="kpi-label">Quick read</div><div class="small" style="margin-top:8px;color:#334155" data-testid="quick-read">'
+  +     (m.flagged.length ? '<strong>'+m.flagged.length+' of '+a.cats.length+' categories show a mean gap of 5% or more:</strong> '+esc(m.flagged.map(function(r){ return r.cat; }).join(', '))+'. Review whether the difference is justified on objective, gender-neutral criteria (Art. 10 screen).' : 'No category in the analysed data shows a mean gap of 5% or more. Keep the data and the justification for any difference on file.')
+  +     (m.gapMean!=null && Math.abs(m.gapMean)>=5 ? '<br><br>Organisation-wide mean gap: <strong>'+gapSigned(m.gapMean)+'</strong> ('+(m.gapMean>0?'men higher':'women higher')+'). The 5% joint-assessment trigger applies per category, not to the overall figure.' : '')
+  +   '</div></div>'
+  + '</div>'
+
+  + '<div class="card" style="margin-bottom:16px"><h2>(f) Proportion of female and male workers in each quartile pay band</h2>'
+  +   '<p class="hint" style="margin-bottom:8px">All workers on file are ranked by pay level from lowest to highest and split into four groups of equal count (extra workers go to the lowest band).</p>'
+  +   '<div style="max-width:860px">'+quartilesHtml+'</div>'
+  +   '<div class="legend"><span><i class="qF"></i>Female</span><span><i class="qM"></i>Male</span><span><i class="qX"></i>Other / not disclosed</span></div>'
+  + '</div>'
+
+  + '<div class="card" style="margin-bottom:16px">'
+  +   '<h2>(g) Gender pay gap by category of workers</h2>'
+  +   '<p class="hint" style="margin-bottom:8px">Mean differences, men vs women, within each category. For reporting employers, a mean gap of 5% or more in a category — if not justified on objective, gender-neutral grounds and not remedied within six months — triggers a joint pay assessment (Art. 10). Figures are screened only where at least 2 women and 2 men are in the category.</p>'
+  +   '<div class="table-wrap"><table class="table" data-testid="cat-table"><thead><tr><th>Category</th><th class="num">Workers</th><th class="num">Mean gap (total)</th><th class="num">Mean gap (base)</th><th class="num">Mean gap (variable)</th><th>Screen</th></tr></thead><tbody>'
+  +   (catRowsHtml || '<tr><td colspan="6" class="muted">No categories</td></tr>')
+  +   '</tbody></table></div>'
+  + '</div>'
+
+  + '<div class="card">'
+  +   '<h2>Method notes &amp; limits</h2>'
+  +   '<ul class="small" style="margin:0 0 8px 18px;padding:0;color:#334155">'
+  +     '<li><strong>Pay level:</strong> '+ (hourly ? 'gross hourly pay = (annual base + annual variable) ÷ (contracted weekly hours × 52).' : 'gross annual pay = annual base + annual complementary or variable components.') +' Switch the basis above to compare hourly figures — part-time work lowers annual pay but not hourly pay.</li>'
+  +     '<li><strong>Definitions (Art. 3):</strong> the gender pay gap is the difference between the average pay levels of men and women as a percentage of the men’s average; the median is the middle value. No adjustment is made for job, experience or hours (raw gap).</li>'
+  +     '<li><strong>Variable components (b, d):</strong> same formulas applied to bonus/commission only, with zero included for workers who received none.</li>'
+  +     '<li><strong>Quartiles (f):</strong> all workers on file are ranked by pay level from lowest to highest and split into four groups of equal count as far as the headcount allows (extra workers are placed in the lower bands).</li>'
+  +     '<li><strong>Category gaps (g):</strong> categories with fewer than 2 women or 2 men are suppressed to protect anonymity.</li>'
+  +     '<li><strong>Breakdowns:</strong> reporting should also split indicator (g) into ordinary basic wage or salary and complementary or variable components — shown above as separate columns.</li>'
+  +     '<li>This tool is an informational template, not legal advice. National law may set different dates, thresholds and methods.</li>'
+  +   '</ul>'
+  +   '<div class="row"><button class="btn" onclick="setTab(\'documents\')">Generate documents →</button><button class="btn" onclick="setTab(\'data\')">Edit pay data</button></div>'
+  + '</div>';
+
+  $('#view-report').innerHTML = html;
+}
+
+/* ---------- Report print & CSV ---------- */
+function reportPrintHtml(p, a, basis){
+  var m = a.m, cur = p.company.currency || 'EUR', hourly = basis==='hourly', d = hourly?2:0;
+  function mv(v){ return money(v, cur, d); }
+  function row(lbl, val, note){ return '<tr><th style="width:34%">'+lbl+'</th><td><strong>'+val+'</strong> — '+note+'</td></tr>'; }
+  var qrows = m.quartiles.map(function(q){ return '<tr><td>Q'+q.q+(q.q===4?' (top)':(q.q===1?' (lowest)':''))+'</td><td>'+q.n+'</td><td>'+q.f+' ('+q.fPct.toFixed(0)+'%)</td><td>'+q.m+' ('+q.mPct.toFixed(0)+'%)</td><td>'+q.x+'</td></tr>'; }).join('');
+  var crows = m.cats.map(function(r){
+    return '<tr><td>'+esc(r.cat)+'</td><td>'+r.nf+' / '+r.nm+'</td><td>'+gapSigned(r.gapTotal)+'</td><td>'+gapSigned(r.gapBase)+'</td><td>'+gapSigned(r.gapVar)+'</td></tr>';
+  }).join('');
+  return ''
+  + '<h1>Gender pay gap report — Article 9 indicators</h1>'
+  + '<p class="meta">'+esc(p.company.name||'Company')+' · '+esc((COUNTRIES[p.company.country]||{}).name||p.company.country)+' · prepared '+fmtDate(new Date())+' · basis: '+(hourly?'gross hourly pay':'gross annual pay')+' · workers analysed: '+a.used.length+' (women '+m.nF+', men '+m.nM+(m.nX?', other/not disclosed '+m.nX:'')+')</p>'
+  + '<table><tbody>'
+  + row('(a) Gender pay gap (mean)', gapSigned(m.gapMean), 'total pay; men '+mv(m.meanTotM)+' vs women '+mv(m.meanTotF))
+  + row('(b) Gender pay gap in complementary or variable components (mean)', gapSigned(m.gapVarMean), 'men '+mv(m.meanVarM)+' vs women '+mv(m.meanVarF))
+  + row('(c) Median gender pay gap', gapSigned(m.gapMedian), 'men '+mv(m.medTotM)+' vs women '+mv(m.medTotF))
+  + row('(d) Median gap in complementary or variable components', gapSigned(m.gapVarMedian), 'men '+mv(m.medVarM)+' vs women '+mv(m.medVarF))
+  + row('(e) Proportion receiving complementary or variable components', 'women '+pct(m.pctVarF)+', men '+pct(m.pctVarM), 'share of each sex receiving any')
+  + '</tbody></table>'
+  + '<h2>(f) Proportion of women and men in each quartile pay band</h2>'
+  + '<table><thead><tr><th>Band</th><th>Workers</th><th>Women</th><th>Men</th><th>Other</th></tr></thead><tbody>'+qrows+'</tbody></table>'
+  + '<h2>(g) Gender pay gap by category of workers</h2>'
+  + '<table><thead><tr><th>Category</th><th>F / M</th><th>Mean gap (total)</th><th>Mean gap (base)</th><th>Mean gap (variable)</th></tr></thead><tbody>'+crows+'</tbody></table>'
+  + '<p class="meta">Positive % = men’s average is higher, expressed as a share of the men’s figure. Categories with fewer than 2 women or 2 men are suppressed. Raw, unadjusted figures per Directive (EU) 2023/970 Art. 3 and Art. 9 definitions.</p>';
+}
+function printReport(){
+  var p = profile(); var a = computeAll(p, S.basis);
+  doPrint('Pay gap report — ' + (p.company.name||'Company'), reportPrintHtml(p, a, S.basis));
+}
+function downloadReportCsv(){
+  var p = profile(); var a = computeAll(p, S.basis), m = a.m, cur = p.company.currency||'EUR';
+  var rows = [['PayGapReady report','','',''],['Company', p.company.name||'', '', ''],['Basis', S.basis, '', ''],['Generated', TODAY_STR, '', ''],['','','',''],['Indicator','Value','Male','Female']];
+  rows.push(['(a) Gender pay gap (mean)', gapSigned(m.gapMean), m.meanTotM, m.meanTotF]);
+  rows.push(['(b) Gap in variable components (mean)', gapSigned(m.gapVarMean), m.meanVarM, m.meanVarF]);
+  rows.push(['(c) Median gender pay gap', gapSigned(m.gapMedian), m.medTotM, m.medTotF]);
+  rows.push(['(d) Median gap in variable components', gapSigned(m.gapVarMedian), m.medVarM, m.medVarF]);
+  rows.push(['(e) % receiving variable pay', '', m.pctVarM, m.pctVarF]);
+  m.quartiles.forEach(function(q){ rows.push(['(f) Quartile Q'+q.q+' women % / men %', '', q.mPct.toFixed(1), q.fPct.toFixed(1)]); });
+  rows.push(['','','','']);
+  rows.push(['(g) Category','Mean gap total','Mean gap base','Mean gap variable','F count','M count']);
+  m.cats.forEach(function(r){ rows.push([r.cat, gapSigned(r.gapTotal), gapSigned(r.gapBase), gapSigned(r.gapVar), r.nf, r.nm]); });
+  if(S.plan==='free') rows.push(['Note','Generated with PayGapReady Free — paygapready.pages.dev']);
+  var csv = rows.map(function(r){ return r.map(function(c){ var s=String(c==null?'':c); return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; }).join(','); }).join('\n');
+  downloadFile('paygap-report-' + TODAY_STR + '.csv', csv, 'text/csv');
+}
+
+/* =========================================================================
+   JOB ADS & SALARY BANDS
+   ========================================================================= */
+function setJobLang(lang){
+  if(limits().langs.indexOf(lang) < 0){ openUpgrade('languages'); return; }
+  S.jobLang = lang; save(); render();
+}
+function addBand(){
+  var p = profile(); var lim = limits();
+  if(p.bands.length >= lim.maxBands){ openUpgrade('bands'); return; }
+  var title = ($('#bandTitle').value||'').trim();
+  var min = num($('#bandMin').value), max = num($('#bandMax').value);
+  if(!title){ toast('Enter a job title'); return; }
+  if(!isFinite(min) || !isFinite(max) || min<=0 || max<=0){ toast('Enter valid minimum and maximum amounts'); return; }
+  if(max < min){ var t=min; min=max; max=t; }
+  var cat = ($('#bandCat').value||'').trim() || 'Uncategorised';
+  var cba = ($('#bandCba').value||'').trim();
+  p.bands.push({ id: uid(), title: title, category: cat, min: min, max: max, cba: cba });
+  save(); render(); toast('Salary band added');
+}
+function deleteBand(id){
+  var p = profile(); p.bands = p.bands.filter(function(b){ return b.id!==id; }); save(); render();
+}
+function bandRangeText(band, cur){
+  return money(band.min, cur, 0) + ' – ' + money(band.max, cur, 0);
+}
+function jobAdLine(band, lang, cur){
+  var fn = JOB_TEXT[lang] || JOB_TEXT.en;
+  return fn(bandRangeText(band, cur), band.cba || '');
+}
+function copyBandText(id){
+  var p = profile(); var b = p.bands.filter(function(x){ return x.id===id; })[0]; if(!b) return;
+  copyText(jobAdLine(b, S.jobLang, p.company.currency));
+}
+function checkTitle(){
+  var v = ($('#titleCheckInput').value||'').trim();
+  var box = $('#titleCheckResult');
+  if(!v){ box.innerHTML = '<span class="muted small">Type a job title or ad line to check.</span>'; return; }
+  var hits = [];
+  TITLE_FLAGS.forEach(function(f){
+    var re = f[0]; re.lastIndex = 0;
+    if(re.test(v) && hits.indexOf(f[1]) < 0) hits.push(f[1]);
+  });
+  if(!hits.length){
+    box.innerHTML = '<span class="badge ok">No gendered terms detected</span> <span class="small muted">Still check that the full ad, title and pay range are gender-neutral in the language you publish.</span>';
+    return;
+  }
+  box.innerHTML = '<div class="small" style="margin-bottom:4px"><strong>Possible gendered term'+(hits.length>1?'s':'')+':</strong></div>'
+    + hits.map(function(label){
+        var f = TITLE_FLAGS.filter(function(x){ return x[1]===label; })[0];
+        return '<div class="status-row"><span>“'+esc(label)+'” → try: <strong>'+esc(f[2])+'</strong></span></div>';
+      }).join('');
+}
+
+function renderJobAds(){
+  var p = profile(), cur = p.company.currency || 'EUR', lim = limits();
+  var langs = ALL_LANGS.slice();
+  var langSel = langs.map(function(l){
+    var locked = lim.langs.indexOf(l) < 0;
+    return '<option value="'+l+'"'+(l===S.jobLang?' selected':'')+(locked?' disabled':'')+'>'+LANG_NAMES[l]+(locked?' — Pro':'')+'</option>';
+  }).join('');
+  var bandCards = p.bands.map(function(b){
+    var line = jobAdLine(b, S.jobLang, cur);
+    return '<div class="card" data-testid="band-card">'
+      + '<div class="row between"><div><strong>'+esc(b.title)+'</strong> <span class="badge gray">'+esc(b.category)+'</span></div>'
+      + '<div class="row"><button class="btn small" onclick="copyBandText(\''+b.id+'\')">Copy wording</button><button class="btn small danger" onclick="deleteBand(\''+b.id+'\')">Delete</button></div></div>'
+      + '<p class="small muted" style="margin:6px 0 4px">Range: '+bandRangeText(b, cur)+(b.cba?' · Collective agreement: '+esc(b.cba):'')+'</p>'
+      + '<div class="doc" style="padding:14px 16px;max-width:none"><div style="font-size:14.5px" data-testid="band-line">'+esc(line)+'</div></div>'
+      + '</div>';
+  }).join('');
+
+  var html = ''
+  + '<div class="page-head"><div><h1>Job ads &amp; salary bands <span class="small muted">· Article 5</span></h1><p class="lead">Every employer must give applicants the initial pay or its range before a job interview, never ask about pay history, and keep job titles and vacancy notices gender-neutral. Build a band and get ready-to-paste wording.</p></div></div>'
+
+  + '<div class="grid cols-2" style="margin-bottom:16px">'
+  +   '<div class="card"><h2>New salary band</h2>'
+  +     '<div class="grid cols-2">'
+  +       '<div class="field"><label for="bandTitle">Job title</label><input id="bandTitle" type="text" placeholder="e.g. Senior Frontend Developer"></div>'
+  +       '<div class="field"><label for="bandCat">Category (optional)</label><input id="bandCat" type="text" list="catList" placeholder="e.g. Engineering"><datalist id="catList">'+ (p.employees.map(function(e){ return '<option value="'+esc(e.category)+'"></option>'; }).join('')) +'</datalist></div>'
+  +       '<div class="field"><label for="bandMin">Minimum (gross annual, '+esc(cur)+')</label><input id="bandMin" type="number" min="0" step="500" placeholder="45000"></div>'
+  +       '<div class="field"><label for="bandMax">Maximum (gross annual, '+esc(cur)+')</label><input id="bandMax" type="number" min="0" step="500" placeholder="62000"></div>'
+  +       '<div class="field" style="grid-column:1 / -1"><label for="bandCba">Collective agreement (optional — name it in the ad if one applies)</label><input id="bandCba" type="text" placeholder="e.g. Collective Agreement for the Metal Industry"></div>'
+  +     '</div>'
+  +     '<div class="row" style="margin-top:12px"><button class="btn primary" data-testid="add-band" onclick="addBand()">Add band &amp; generate wording</button>'
+  +     (lim.maxBands===1 ? '<span class="small muted">Free plan: 1 band. <button class="btn small" onclick="openUpgrade(\'bands\')">Unlock unlimited</button></span>' : '<span class="small muted">Unlimited bands on your plan.</span>')
+  +     '</div>'
+  +   '</div>'
+  +   '<div class="card"><h2>Gender-neutral job title checker</h2>'
+  +     '<p class="hint">Type a title or a sentence from the ad to flag gendered terms (English).</p>'
+  +     '<div class="row" style="margin-top:8px"><input id="titleCheckInput" type="text" style="flex:1;min-width:180px" placeholder="e.g. Salesman / Head Waitress" data-testid="title-input" oninput="checkTitle()"><button class="btn" onclick="checkTitle()">Check</button></div>'
+  +     '<div id="titleCheckResult" style="margin-top:10px" data-testid="title-result"><span class="muted small">Type a job title or ad line to check.</span></div>'
+  +     '<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">'
+  +     '<h3>Recruiter script (Art. 5)</h3>'
+  +     '<ul class="small" style="margin:0 0 0 18px;padding:0;color:#334155">'
+  +       '<li><strong>Do:</strong> state the pay range from the approved band in the ad — before any interview.</li>'
+  +       '<li><strong>Don’t:</strong> ask “What is your current salary?” or “What were you paid before?” (Art. 5(2)).</li>'
+  +       '<li><strong>If pushed:</strong> “We publish the range for this role up front and assess your skills against it.”</li>'
+  +       '<li><strong>If asked about past pay:</strong> “We don’t ask about pay history — please tell us about the experience relevant to this role.”</li>'
+  +     '</ul>'
+  +   '</div>'
+  + '</div>'
+
+  + '<div class="card" style="margin-bottom:16px"><div class="row between" style="flex-wrap:wrap"><h2 style="margin:0">Your bands and generated wording</h2>'
+  +   '<div class="row" style="align-items:center"><span class="small muted">Wording language:</span><select id="jobLangSel" onchange="setJobLang(this.value)" style="width:190px" data-testid="joblang">'+langSel+'</select></div>'
+  + '</div>'
+  + (S.plan==='free' ? '<p class="hint" style="margin-top:6px">Free plan: English wording. <button class="btn small" onclick="openUpgrade(\'languages\')">Unlock 8 languages</button></p>' : '<p class="hint" style="margin-top:6px">8 EU languages included (English, German, French, Spanish, Italian, Dutch, Polish, Portuguese). Review translations before publishing.</p>')
+  + '<div class="stack" style="margin-top:12px">' + (bandCards || '<p class="small muted">No bands yet — add one above.</p>') + '</div></div>';
+
+  $('#view-jobads').innerHTML = html;
+}
+
+/* =========================================================================
+   PAY INFORMATION REQUESTS (Art. 7)
+   ========================================================================= */
+function requestDueDate(req){
+  var d = parseISO(req.received || TODAY_STR) || new Date();
+  return fmtDateISO(addMonths(d, 2));
+}
+function addRequest(){
+  var p = profile(); var lim = limits();
+  if(p.requests.length >= lim.maxRequests){ openUpgrade('requests'); return; }
+  var name = ($('#reqName').value||'').trim();
+  if(!name){ toast('Enter the worker’s name or staff ID'); return; }
+  var cat = ($('#reqCat').value||'').trim() || 'Uncategorised';
+  var received = ($('#reqDate').value||'') || TODAY_STR;
+  var own = num($('#reqOwn').value);
+  p.requests.push({ id: uid(), requester: name, category: cat, received: received, ownPay: isFinite(own)?own:null, status:'open' });
+  save(); render(); toast('Request logged — reply due ' + fmtDate(requestDueDate(p.requests[p.requests.length-1])));
+}
+function setRequestStatus(id, status){
+  var p = profile(); var r = p.requests.filter(function(x){ return x.id===id; })[0]; if(!r) return;
+  r.status = status; save(); render();
+}
+function deleteRequest(id){
+  var p = profile(); p.requests = p.requests.filter(function(x){ return x.id!==id; }); if(p.replyReqId===id) p.replyReqId=null; save(); render();
+}
+function openReply(id){
+  var p = profile(); p.replyReqId = id; save(); render();
+}
+
+function categoryAverages(p, cat){
+  var emps = p.employees.filter(function(e){ return (e.category||'Uncategorised') === cat; });
+  var f = emps.filter(function(e){ return e.sex==='F'; });
+  var m = emps.filter(function(e){ return e.sex==='M'; });
+  var cur = p.company.currency || 'EUR';
+  var a = { cat:cat, nf:f.length, nm:m.length, cur:cur,
+    meanF: f.length? mean(f.map(function(e){ return (Number(e.base)||0)+(Number(e.variable)||0); })) : null,
+    meanM: m.length? mean(m.map(function(e){ return (Number(e.base)||0)+(Number(e.variable)||0); })) : null };
+  a.suppressed = a.nf < 3 || a.nm < 3; // protect anonymity for very small groups
+  return a;
+}
+
+function replyLetterHtml(p, req, forPrint){
+  var cur = p.company.currency || 'EUR';
+  var due = requestDueDate(req);
+  var avg = categoryAverages(p, req.category);
+  var ownLine = req.ownPay!=null
+    ? 'Your gross annual pay level is <strong>'+money(req.ownPay, cur, 0)+'</strong>.'
+    : '[Insert your individual gross annual pay level and the corresponding gross hourly pay.]';
+  var avgRows = '';
+  if(avg.suppressed){
+    avgRows = '<p><strong>Average pay levels for your category of workers (“'+esc(req.category)+'”):</strong> not disclosed. Fewer than three workers of one sex are in this category, so disclosing averages would risk identifying individual workers (Article 12 — protection of personal data).</p>';
+  } else {
+    avgRows = '<p><strong>Average pay levels for your category of workers (“'+esc(req.category)+'”):</strong></p>'
+      + '<table><thead><tr><th>Sex</th><th>Workers</th><th>Average gross annual pay</th></tr></thead><tbody>'
+      + '<tr><td>Female</td><td>'+avg.nf+'</td><td>'+money(avg.meanF, cur, 0)+'</td></tr>'
+      + '<tr><td>Male</td><td>'+avg.nm+'</td><td>'+money(avg.meanM, cur, 0)+'</td></tr>'
+      + '</tbody></table>'
+      + '<p class="small">Average = mean gross annual pay (ordinary basic wage or salary plus complementary or variable components) of workers in your category, as recorded in our pay data.</p>';
+  }
+  return ''
+  + '<h2>Reply to a request for pay information (Article 7)</h2>'
+  + '<p class="meta">'+esc(p.company.name||'[Company]')+(p.company.email?' · '+esc(p.company.email):'')+' · '+fmtDate(new Date())+'</p>'
+  + '<p>Dear '+esc(req.requester)+',</p>'
+  + '<p>Thank you for your written request for pay information, which we received on <strong>'+fmtDate(req.received)+'</strong>. We are replying within the period required by Article 7(4) of Directive (EU) 2023/970 — within a reasonable period and in any event within two months of your request (by <strong>'+fmtDate(due)+'</strong>).</p>'
+  + '<h3>1. Your individual pay level</h3>'
+  + '<p>'+ownLine+'</p>'
+  + '<h3>2. Average pay levels for workers doing the same work or work of equal value</h3>'
+  + avgRows
+  + '<p>The category above groups workers performing the same work or work of equal value, based on objective, gender-neutral criteria — skills, effort, responsibility and working conditions.</p>'
+  + '<h3>3. Personal data</h3>'
+  + '<p>This reply does not disclose the pay of any identifiable other worker. Average figures are given by sex only, and are withheld where a group is too small to protect anonymity.</p>'
+  + '<h3>4. Questions</h3>'
+  + '<p>If you have questions about this reply, please contact '+ (p.company.email ? esc(p.company.email) : '[contact email]') +'. Nothing in your contract prevents you from disclosing your own pay for the purpose of enforcing the principle of equal pay (Article 7(5)).</p>'
+  + '<p>Yours sincerely,<br>'+esc(p.company.name||'[Company]')+' — Management</p>';
+}
+
+function noticeHtml(p){
+  var cur = p.company.currency || 'EUR';
+  return ''
+  + '<h2>Annual notice: your right to pay information (Article 7(3))</h2>'
+  + '<p class="meta">'+esc(p.company.name||'[Company]')+' · '+fmtDate(new Date())+(p.company.email?' · '+esc(p.company.email):'')+'</p>'
+  + '<p>Under Article 7 of Directive (EU) 2023/970, as implemented in national law, every worker has the right to ask — in writing — for:</p>'
+  + '<ol><li>their individual pay level (gross annual pay and the corresponding gross hourly pay); and</li>'
+  + '<li>the average pay levels, broken down by sex, for the category of workers performing the same work as them or work of equal value to theirs.</li></ol>'
+  + '<p>Requests may be sent to '+ (p.company.email ? '<strong>'+esc(p.company.email)+'</strong>' : '<strong>[contact email]</strong>') +'. We will reply in writing within a reasonable period and in any event <strong>within two months</strong> of the date of your request.</p>'
+  + '<p>Nothing in your contract prevents you from disclosing your own pay for the purpose of enforcing the principle of equal pay (Article 7(5)).</p>'
+  + '<p>This notice is given to all workers once a year.</p>'
+  + '<p>'+esc(p.company.name||'[Company]')+' — Management</p>';
+}
+
+function renderRequests(){
+  var p = profile(), lim = limits();
+  var cats = []; p.employees.forEach(function(e){ if(cats.indexOf(e.category)<0) cats.push(e.category); });
+  var catOpts = cats.map(function(c){ return '<option value="'+esc(c)+'">'+esc(c)+'</option>'; }).join('');
+
+  var rowsHtml = p.requests.map(function(r){
+    var due = requestDueDate(r);
+    var left = daysUntil(due);
+    var statusBadge;
+    if(r.status === 'answered') statusBadge = '<span class="badge ok">Answered</span>';
+    else if(left != null && left < 0) statusBadge = '<span class="badge danger">Overdue '+Math.abs(left)+' d</span>';
+    else statusBadge = '<span class="badge info">'+left+' days left</span>';
+    return '<tr>'
+      + '<td><strong>'+esc(r.requester)+'</strong></td>'
+      + '<td>'+esc(r.category)+'</td>'
+      + '<td>'+fmtDate(r.received)+'</td>'
+      + '<td>'+fmtDate(due)+'</td>'
+      + '<td>'+statusBadge+'</td>'
+      + '<td><select aria-label="Status" onchange="setRequestStatus(\''+r.id+'\', this.value)" style="width:118px"><option value="open"'+(r.status==='open'?' selected':'')+'>Open</option><option value="answered"'+(r.status==='answered'?' selected':'')+'>Answered</option></select></td>'
+      + '<td class="num"><button class="btn small" data-testid="reply-btn" onclick="openReply(\''+r.id+'\')">Draft reply</button> <button class="btn small danger" onclick="deleteRequest(\''+r.id+'\')">✕</button></td>'
+      + '</tr>';
+  }).join('');
+
+  var selected = p.requests.filter(function(r){ return r.id===p.replyReqId; })[0] || null;
+
+  var html = ''
+  + '<div class="page-head"><div><h1>Pay information requests <span class="small muted">· Article 7</span></h1><p class="lead">Any worker can ask in writing for their own pay level and the average pay level, by sex, for workers doing the same work or work of equal value. You must reply within a reasonable period and in any event within two months.</p></div></div>'
+
+  + '<div class="grid cols-2" style="margin-bottom:16px">'
+  +   '<div class="card"><h2>Log a request</h2>'
+  +     '<div class="grid cols-2">'
+  +       '<div class="field"><label for="reqName">Worker name or staff ID</label><input id="reqName" type="text" placeholder="e.g. SE-014"></div>'
+  +       '<div class="field"><label for="reqCat">Category / role group</label><select id="reqCat">'+(catOpts||'<option value="Uncategorised">Uncategorised</option>')+'</select></div>'
+  +       '<div class="field"><label for="reqDate">Date received (start of the 2-month clock)</label><input id="reqDate" type="date" value="'+TODAY_STR+'"></div>'
+  +       '<div class="field"><label for="reqOwn">Their individual annual pay level (optional)</label><input id="reqOwn" type="number" min="0" step="100" placeholder="e.g. 48000"></div>'
+  +     '</div>'
+  +     '<div class="row" style="margin-top:12px"><button class="btn primary" data-testid="add-request" onclick="addRequest()">Log request</button>'
+  +     '<span class="small muted">'+(S.plan==='free' ? 'Free plan: 3 requests. <button class="btn small" onclick="openUpgrade(\'requests\')">Unlock unlimited</button>' : 'Unlimited requests on your plan.')+'</span></div>'
+  +   '</div>'
+  +   '<div class="card"><h2>Annual notice of the right (Art. 7(3))</h2>'
+  +     '<p class="small muted">Employers must inform all workers, every year, of their right to receive pay information. Generate the notice from the Documents tab or read a preview there.</p>'
+  +     '<div class="row"><button class="btn" onclick="setDoc(\'notice\');setTab(\'documents\')">Open annual notice →</button></div>'
+  +     '<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">'
+  +     '<p class="small muted" style="margin:0"><strong>Two-month clock:</strong> a reasonable period, and in any event two months from the date the request is made (Art. 7(4)). The due date is calculated automatically when you log a request.</p>'
+  +   '</div>'
+  + '</div>'
+
+  + '<div class="card" style="margin-bottom:16px"><h2>Request register <span class="muted small">('+p.requests.length+')</span></h2>'
+  +   (p.requests.length ? '<div class="table-wrap"><table class="table" data-testid="request-table"><thead><tr><th>Worker</th><th>Category</th><th>Received</th><th>Reply due</th><th>Deadline</th><th>Status</th><th></th></tr></thead><tbody>'+rowsHtml+'</tbody></table></div>'
+  : '<p class="small muted">No requests logged yet.</p>')
+  + '</div>'
+
+  + (selected ? '<div class="card"><div class="row between" style="margin-bottom:10px"><h2 style="margin:0">Reply draft — '+esc(selected.requester)+'</h2>'
+      + '<div class="row"><button class="btn small" onclick="copyDocText(\'#replyPreview\')">Copy text</button><button class="btn small primary" onclick="printReply()">Print / Save PDF</button></div></div>'
+      + '<div class="docblock"><div class="doc" id="replyPreview" data-testid="reply-preview">'+replyLetterHtml(p, selected)+docFooterHtml()+'</div></div></div>' : '');
+
+  $('#view-requests').innerHTML = html;
+}
+function printReply(){
+  var p = profile(); var req = p.requests.filter(function(r){ return r.id===p.replyReqId; })[0]; if(!req) return;
+  doPrint('Reply to pay information request — ' + (p.company.name||''), replyLetterHtml(p, req));
+}
+
+/* =========================================================================
+   DOCUMENTS
+   ========================================================================= */
+function docFooterHtml(){
+  var adv = (S.plan==='advisor' && S.advisorName) ? '<p class="adv">Prepared by '+esc(S.advisorName)+'</p>' : '';
+  var wm = S.plan==='free' ? '<p class="wm">Generated with PayGapReady Free — upgrade to Pro to remove this notice.</p>' : '';
+  return adv + wm + '<p class="disc">Informational template based on Directive (EU) 2023/970. Not legal advice. National law governs — verify with a qualified adviser before you publish or file.</p>';
+}
+function companyMeta(p){
+  var c = COUNTRIES[p.company.country] || {};
+  return esc(p.company.name || '[Company]') + ' · ' + esc(c.name || p.company.country || '') + (p.company.email ? ' · ' + esc(p.company.email) : '') + ' · ' + fmtDate(new Date());
+}
+
+const DOC_LIST = [
+  {key:'policy', label:'Pay policy & criteria (Art. 4, 6)'},
+  {key:'notice', label:'Annual pay-information notice (Art. 7(3))'},
+  {key:'jobad', label:'Job-ad pay wording (Art. 5)'},
+  {key:'reply', label:'Reply to a pay request (Art. 7)'},
+  {key:'joint', label:'Joint pay assessment worksheet (Art. 10)'},
+  {key:'checklist', label:'Implementation checklist (Art. 4–10)'}
+];
+function setDoc(k){ S.activeDoc = k; save(); render(); }
+
+function buildDoc(key){
+  var p = profile(), cur = p.company.currency || 'EUR';
+  var hc = effectiveHeadcount(p);
+  var dl = reportDeadline(hc);
+  var a = computeAll(p, S.basis), m = a.m;
+
+  if(key === 'policy'){
+    return ''
+    + '<h2>Pay policy and pay-setting criteria</h2>'
+    + '<p class="meta">'+companyMeta(p)+' · adopted '+fmtDate(new Date())+'</p>'
+    + '<p>This policy sets out how '+esc(p.company.name||'the company')+' applies the principle of equal pay for equal work and work of equal value between women and men, in line with Articles 4 and 6 of Directive (EU) 2023/970 and the national law that implements it.</p>'
+    + '<h3>1. Scope</h3><p>This policy applies to all workers and to applicants for employment.</p>'
+    + '<h3>2. How we value work (Article 4)</h3><p>Roles are grouped into categories of workers performing the same work or work of equal value on objective, gender-neutral criteria: <strong>skills</strong> (including relevant soft skills), <strong>effort</strong>, <strong>responsibility</strong> and <strong>working conditions</strong>. These criteria are applied consistently and are not based directly or indirectly on sex.</p>'
+    + '<h3>3. Pay components</h3><p>Pay consists of the ordinary basic wage or salary and any complementary or variable components (such as bonus, commission or allowances). Each category has a defined pay band.</p>'
+    + '<h3>4. Setting pay, pay levels and pay progression (Article 6)</h3><p>Starting pay is set within the approved band for the category. Pay levels and progression are reviewed at least once a year against the criteria above. The criteria are documented and easily accessible to all workers. '+(p.checks&&p.checks.reps?'The criteria have been discussed with workers’ representatives.':'[Describe consultation with workers’ representatives, where they exist.]')+'</p>'
+    + '<h3>5. Recruitment (Article 5)</h3><ul>'
+    + '<li>Every vacancy notice states the initial pay or its range, based on objective, gender-neutral criteria, before any interview.</li>'
+    + '<li>Where a collective agreement applies, the relevant provisions are stated in the vacancy notice.</li>'
+    + '<li>We do not ask applicants about their pay history in current or previous employment.</li>'
+    + '<li>Job titles and vacancy notices are gender-neutral.</li></ul>'
+    + '<h3>6. Pay information requests (Article 7)</h3><p>Workers may request in writing their individual pay level and the average pay levels, broken down by sex, for workers performing the same work or work of equal value. We reply in writing within a reasonable period and in any event within two months. All workers are informed annually of this right. No contract term prevents a worker from disclosing their own pay for the purpose of enforcing the principle of equal pay.</p>'
+    + '<h3>7. Reporting and joint pay assessment (Articles 9–10)</h3><p>'+(dl ? ('As an employer with '+hc+' workers, the first Article 9 report is due on '+fmtDate(dl.date)+' and then '+dl.freq+'. Where a report shows a difference in average pay of at least 5% in a category of workers that is not justified on objective, gender-neutral criteria and is not remedied within six months of submission, we will carry out a joint pay assessment with workers’ representatives.') : ('As an employer with fewer than 100 workers, no Article 9 report is required under the Directive (voluntary reporting remains possible; national law may require it).'))+'</p>'
+    + '<h2>8. Review</h2><p>This policy is reviewed at least annually. Owner: Management'+(p.company.email?' ('+esc(p.company.email)+')':'')+'. Next review: '+fmtDate(addMonths(new Date(), 12))+'.</p>';
+  }
+
+  if(key === 'notice') return noticeHtml(p);
+
+  if(key === 'jobad'){
+    if(!p.bands.length){
+      return '<h2>Job-ad pay wording (Article 5)</h2><p class="small muted">No salary band yet. Go to <button class="btn small" onclick="setTab(\'jobads\')">Job ads &amp; bands</button> and add a band to generate wording in English, German, French, Spanish, Italian, Dutch, Polish or Portuguese.</p>';
+    }
+    var b = p.bands[0];
+    return ''
+    + '<h2>Job-ad pay wording (Article 5)</h2>'
+    + '<p class="meta">'+companyMeta(p)+' · role: '+esc(b.title)+' · band: '+bandRangeText(b, cur)+'</p>'
+    + '<div style="padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:#f8fafc;font-size:15px">'+esc(jobAdLine(b, S.jobLang, cur))+'</div>'
+    + '<h3>Where to put it</h3><p>In the published vacancy notice, or otherwise before the job interview, so applicants can negotiate on pay on an informed basis. State the collective agreement where one applies (Art. 5(1)).</p>'
+    + '<h3>Do not ask about pay history (Art. 5(2))</h3><p>Remove “current salary”, “expected salary based on your history” and similar questions from application forms, adverts and interview scripts. Keep job titles and vacancy notices gender-neutral (Art. 5(3)).</p>'
+    + '<h3>Other languages</h3><p>Pro includes English, German, French, Spanish, Italian, Dutch, Polish and Portuguese wording for every band.</p>';
+  }
+
+  if(key === 'reply'){
+    var reqs = p.requests;
+    var req = reqs.filter(function(r){ return r.id===p.replyReqId; })[0] || reqs[reqs.length-1];
+    if(!req){
+      return '<h2>Reply to a pay information request (Article 7)</h2><p class="small muted">No request logged yet. Go to <button class="btn small" onclick="setTab(\'requests\')">Pay requests</button>, log a request and draft a reply — the two-month deadline is calculated automatically.</p>';
+    }
+    return replyLetterHtml(p, req);
+  }
+
+  if(key === 'joint'){
+    var flagged = m.flagged;
+    var rows = flagged.length ? flagged.map(function(r){
+      return '<tr><td>'+esc(r.cat)+'</td><td>'+r.nf+'</td><td>'+r.nm+'</td><td>'+gapSigned(r.gapTotal)+'</td><td>'+money(r.meanTotalF, cur, 0)+'</td><td>'+money(r.meanTotalM, cur, 0)+'</td></tr>';
+    }).join('') : '';
+    return ''
+    + '<h2>Joint pay assessment readiness worksheet (Article 10)</h2>'
+    + '<p class="meta">'+companyMeta(p)+' · basis: '+esc(S.basis)+' · workers analysed: '+a.used.length+'</p>'
+    + '<p><strong>When Article 10 is triggered</strong> (all three conditions must be met): (a) the Article 9 pay report shows a difference in the average pay level between female and male workers of <strong>at least 5%</strong> in any category of workers; (b) the employer has not justified the difference on objective, gender-neutral criteria; and (c) the difference has not been remedied within <strong>six months</strong> of the date of submission of the pay reporting.</p>'
+    + '<h3>1. Screen from your current data</h3>'
+    + (flagged.length
+        ? '<table><thead><tr><th>Category with ≥5% mean gap</th><th>F</th><th>M</th><th>Mean gap (total)</th><th>Women avg</th><th>Men avg</th></tr></thead><tbody>'+rows+'</tbody></table><p class="small">This screen is a prompt to review — it is not a finding that pay is unjustified or discriminatory.</p>'
+        : '<p class="small">No category in the currently analysed data shows a mean gap of 5% or more. Re-check after the next payroll update.</p>')
+    + '<h3>2. What the joint pay assessment must include (Art. 10(2))</h3><ol>'
+    + '<li>the proportion of female and male workers in each category of workers;</li>'
+    + '<li>average pay levels and complementary or variable components for women and men in each category;</li>'
+    + '<li>differences in average pay levels between women and men in each category;</li>'
+    + '<li>the reasons for those differences, if any, on objective, gender-neutral criteria, as established jointly by workers’ representatives and the employer;</li>'
+    + '<li>the proportion of women and men who benefited from any pay improvement following return from maternity, paternity, parental or carers’ leave;</li>'
+    + '<li>measures to address unjustified differences;</li>'
+    + '<li>an evaluation of the effectiveness of measures from previous joint pay assessments.</li></ol>'
+    + '<h3>3. Timeline</h3><table><tbody>'
+    + '<tr><th style="width:45%">Date the Article 9 report was submitted</th><td>[ date ]</td></tr>'
+    + '<tr><th>End of the six-month remedy window</th><td>[ date + 6 months ]</td></tr>'
+    + '<tr><th>Joint assessment completed and shared with workers and representatives</th><td>[ target date ]</td></tr>'
+    + '<tr><th>Communicated to the monitoring body; made available to the labour inspectorate on request</th><td>[ date ]</td></tr>'
+    + '</tbody></table>'
+    + '<p class="small">Carried out in cooperation with workers’ representatives (if none exist, workers designate them).</p>';
+  }
+
+  if(key === 'checklist'){
+    var checked = p.checks || {};
+    return ''
+    + '<h2>Implementation checklist — Directive (EU) 2023/970</h2>'
+    + '<p class="meta">'+companyMeta(p)+' · '+hc+' workers'+(dl?' · first Article 9 report: '+fmtDate(dl.date):'')+'</p>'
+    + '<table><thead><tr><th style="width:70%">Action</th><th>Status</th></tr></thead><tbody>'
+    + CHECK_ITEMS.map(function(it){ return '<tr><td>'+esc(it.label)+'</td><td>'+(checked[it.id]?'Done':'Open')+'</td></tr>'; }).join('')
+    + '</tbody></table>'
+    + '<p class="small">Ticks come from the Overview checklist. Re-check whenever pay, categories or national law change.</p>';
+  }
+  return '';
+}
+
+function renderDocuments(){
+  var doc = S.activeDoc || 'policy';
+  var title = (DOC_LIST.filter(function(d){ return d.key===doc; })[0]||DOC_LIST[0]).label;
+  var html = ''
+  + '<div class="page-head"><div><h1>Documents</h1><p class="lead">Ready-to-edit templates generated from your company profile and pay data. Copy into Word or Google Docs, or print to PDF.</p></div>'
+  +   '<div class="row"><button class="btn" data-testid="copy-doc" onclick="copyDocText(\'#docBody\')">Copy text</button><button class="btn primary" data-testid="print-doc" onclick="printCurrentDoc()">Print / Save PDF</button></div></div>'
+  + '<div class="row" style="margin-bottom:14px">'
+  +   DOC_LIST.map(function(d){ return '<button class="btn'+(d.key===doc?' primary':'')+'" data-testid="doc-btn-'+d.key+'" onclick="setDoc(\''+d.key+'\')">'+esc(d.label)+'</button>'; }).join('')
+  + '</div>'
+  + (S.plan==='free' ? '<div class="banner info"><span>Free plan documents carry a small footer notice. <button class="btn small" onclick="openUpgrade(\'docs\')">Remove footer with Pro</button></span></div>' : '')
+  + '<div class="docblock"><div class="doc" id="docBody" data-testid="doc-body">'+buildDoc(doc)+docFooterHtml()+'</div></div>';
+  $('#view-documents').innerHTML = html;
+}
+function printCurrentDoc(){
+  var p = profile(); var key = S.activeDoc || 'policy';
+  var title = (DOC_LIST.filter(function(d){ return d.key===key; })[0]||DOC_LIST[0]).label + ' — ' + (p.company.name||'Company');
+  doPrint(title, buildDoc(key));
+}
+function copyDocText(sel){
+  var el = $(sel); if(!el) return;
+  copyText(el.innerText || el.textContent || '');
+}
+
+/* =========================================================================
+   PRINT
+   ========================================================================= */
+function doPrint(title, bodyHtml){
+  var p = profile();
+  var adv = (S.plan==='advisor' && S.advisorName) ? '<p class="adv">Prepared by '+esc(S.advisorName)+'</p>' : '';
+  var wm = S.plan==='free' ? '<p class="wm">Generated with PayGapReady Free — upgrade to Pro to remove this notice.</p>' : '';
+  var disc = '<p class="disc">Informational template based on Directive (EU) 2023/970. Not legal advice. National law governs — verify with a qualified adviser before you publish or file.</p>';
+  $('#printArea').innerHTML = '<div class="printdoc">' + adv + bodyHtml + wm + disc + '</div>';
+  var oldTitle = document.title;
+  document.title = title;
+  try{ window.print(); }catch(e){}
+  setTimeout(function(){ document.title = oldTitle; }, 800);
+}
+
+/* =========================================================================
+   PRICING / UPGRADE
+   ========================================================================= */
+function planCardsHtml(){
+  return ''
+  + '<div class="plans">'
+  +  '<div class="plan"><h3>Free</h3><div class="price">$0</div><div class="small muted">Try it on a sample or up to 25 workers</div>'
+  +    '<ul><li>25 workers · 3 categories</li><li>All 7 Article 9 indicators</li><li>1 salary band · English wording</li><li>3 pay information requests</li><li>All document templates (with footer)</li></ul>'
+  +    '<div class="grow"></div><button class="btn" onclick="closeModal()">Keep using Free</button></div>'
+  +  '<div class="plan featured"><h3>Pro <span class="badge pro">Most popular</span></h3><div class="price">$9 <small>/ month</small></div><div class="small muted">or <strong>$29 once</strong> (lifetime launch price)</div>'
+  +    '<ul><li>Unlimited workers &amp; categories</li><li>Job-ad wording in 8 EU languages</li><li>Unlimited salary bands &amp; requests</li><li>Footer removed from documents &amp; printouts</li><li>CSV &amp; PDF exports</li></ul>'
+  +    '<div class="grow"></div><button class="btn primary" data-testid="choose-pro" onclick="showDemoKey(\'pro\')">Unlock Pro</button></div>'
+  +  '<div class="plan"><h3>Advisor <span class="badge advisor">For HR consultancies</span></h3><div class="price">$19 <small>/ month</small></div><div class="small muted">Serve many client companies</div>'
+  +    '<ul><li>Everything in Pro</li><li>Unlimited client-company profiles</li><li>“Prepared by [your firm]” on documents</li><li>Client switcher in the header</li></ul>'
+  +    '<div class="grow"></div><button class="btn" data-testid="choose-advisor" onclick="showDemoKey(\'advisor\')">Unlock Advisor</button></div>'
+  + '</div>'
+  + '<p class="small muted" style="margin-top:12px">Prices in USD. Taxes may apply. Cancel any time. This prototype has no live checkout — use the demo keys below to preview paid features.</p>';
+}
+
+function showDemoKey(plan){
+  var box = $('#demoBox');
+  if(!box) return;
+  box.style.display = 'block';
+  box.innerHTML = '<div class="banner info" style="margin:0"><span>Prototype checkout is not connected. Enter the demo licence key to preview <strong>'+plan+'</strong>: <code>'+(plan==='advisor'?ADVISOR_KEY:PRO_KEY)+'</code></span></div>'
+    + '<div class="row" style="margin-top:10px"><input id="keyInput" type="text" placeholder="Licence key" style="flex:1;min-width:200px" data-testid="key-input"><button class="btn primary" data-testid="activate-key" onclick="activateLicense($(\'#keyInput\').value, true)">Activate</button></div>'
+    + '<p class="small" id="keyMsg" style="margin:6px 0 0"></p>';
+}
+function activateLicense(key, fromModal){
+  key = String(key||'').trim().toUpperCase();
+  var msg = $('#keyMsg');
+  if(key === PRO_KEY){
+    S.plan = 'pro'; save(); if(fromModal) closeModal(); render(); toast('Pro unlocked (prototype licence)'); return true;
+  }
+  if(key === ADVISOR_KEY){
+    S.plan = 'advisor'; save(); if(fromModal) closeModal(); render(); toast('Advisor unlocked (prototype licence)'); return true;
+  }
+  if(msg){ msg.innerHTML = '<span style="color:#b91c1c">Invalid key. Try the demo key shown above.</span>'; }
+  toast('Invalid licence key');
+  return false;
+}
+function resetLicense(){
+  S.plan = 'free';
+  var p = S.profiles[0]; S.activeId = p.id;
+  save(); render(); toast('Reset to Free plan (demo)');
+}
+
+function renderPricing(){
+  var html = ''
+  + '<div class="page-head"><div><h1>Simple pricing for a €150/month job</h1><p class="lead">Competitor suites for EU pay transparency start at €149–$1,459 per month. PayGapReady is a focused starter kit that runs in your browser — no upload, no signup, no sales call.</p></div></div>'
+  + planCardsHtml()
+  + '<div class="grid cols-2" style="margin-top:18px">'
+  +   '<div class="card"><h2>Already have a licence key?</h2>'
+  +     '<p class="hint">Prototype build: checkout is not connected. Demo keys: <code>'+PRO_KEY+'</code> (Pro) and <code>'+ADVISOR_KEY+'</code> (Advisor).</p>'
+  +     '<div class="row" style="margin-top:8px"><input id="keyInputPricing" type="text" placeholder="Licence key" style="flex:1;min-width:200px" data-testid="key-input-page"><button class="btn primary" data-testid="activate-key-page" onclick="activateLicense($(\'#keyInputPricing\').value, false)">Activate</button></div>'
+  +     '<p class="small" id="keyMsg" style="margin:6px 0 0"></p>'
+  +     '<div class="row" style="margin-top:12px"><button class="btn small danger" onclick="resetLicense()">Reset to Free (demo)</button></div>'
+  +   '</div>'
+  +   '<div class="card"><h2>FAQ</h2>'
+  +     '<details><summary><strong>Is my payroll data uploaded?</strong></summary><p class="small muted">No. Everything runs in your browser and is saved only in this browser’s local storage. Clear your data at any time from the Pay data tab.</p></details>'
+  +     '<details style="margin-top:8px"><summary><strong>Is this legal advice?</strong></summary><p class="small muted">No. PayGapReady provides informational templates based on Directive (EU) 2023/970. National implementing law governs; confirm your obligations with a qualified adviser.</p></details>'
+  +     '<details style="margin-top:8px"><summary><strong>Does the Directive apply to small companies?</strong></summary><p class="small muted">Yes — duties such as pay ranges for applicants (Art. 5) and answers to workers’ information requests (Art. 7) apply to all employers once national law is in force. Article 9 reporting starts at 100 workers (first report 7 June 2027 for 150+; 7 June 2031 for 100–149).</p></details>'
+  +     '<details style="margin-top:8px"><summary><strong>What happens if I downgrade or clear my browser?</strong></summary><p class="small muted">Your data is local to this browser. Download your CSV/report or copy documents into your own files to keep a record. There is no cloud backup.</p></details>'
+  +   '</div>'
+  + '</div>'
+  + '<p class="small muted" style="margin-top:16px">Status snapshot of national transposition: '+SNAPSHOT_LABEL+' (Eversheds Sutherland, Pay Transparency Guide and national sources). Directive (EU) 2023/970, OJ L 132, 17.5.2023.</p>';
+  $('#view-pricing').innerHTML = html;
+}
+
+function openUpgrade(reason){
+  var body = $('#modalBody');
+  var intro = '';
+  if(reason==='limits') intro = '<p class="small muted">You reached the Free plan limit (25 workers · 3 categories). Pro unlocks your full dataset and every category.</p>';
+  else if(reason==='languages') intro = '<p class="small muted">Job-ad wording in German, French, Spanish, Italian, Dutch, Polish and Portuguese is included in Pro.</p>';
+  else if(reason==='bands') intro = '<p class="small muted">Free includes 1 salary band. Pro gives you unlimited bands.</p>';
+  else if(reason==='requests') intro = '<p class="small muted">Free includes 3 pay information requests. Pro gives you unlimited requests.</p>';
+  else if(reason==='profiles') intro = '<p class="small muted">Managing several client companies? The Advisor plan adds unlimited client profiles and a “Prepared by” line.</p>';
+  else if(reason==='docs') intro = '<p class="small muted">Pro removes the footer from documents and printouts.</p>';
+  else intro = '<p class="small muted">Unlock the full toolkit. Prototype checkout is not connected — use the demo licence key below.</p>';
+  body.innerHTML = '<h2>Upgrade PayGapReady</h2>' + intro + planCardsHtml()
+    + '<div id="demoBox" style="display:none;margin-top:12px"></div>'
+    + '<p class="small muted" style="margin-top:10px">Demo keys: <code>'+PRO_KEY+'</code> or <code>'+ADVISOR_KEY+'</code>. Current plan: <strong>'+(S.plan==='advisor'?'Advisor':S.plan==='pro'?'Pro':'Free')+'</strong>.</p>';
+  $('#modal').classList.remove('hidden');
+}
+function closeModal(){ $('#modal').classList.add('hidden'); }
+
+/* =========================================================================
+   Clipboard & toast
+   ========================================================================= */
+var toastTimer = null;
+function toast(msg){
+  var t = $('#toast'); if(!t) return;
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+}
+function copyText(text){
+  function done(){ toast('Copied to clipboard'); }
+  function fallback(){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if(ok) done(); else toast('Copy failed — select the text manually');
+    }catch(e){ toast('Copy failed — select the text manually'); }
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(fallback);
+  } else fallback();
+}
+
+/* =========================================================================
+   Boot
+   ========================================================================= */
+function boot(){
+  // ensure basic shape
+  S.profiles.forEach(function(p){
+    p.company = p.company || {name:'',country:'DE',currency:'EUR',headcount:'',email:''};
+    p.employees = safeArr(p.employees).map(function(e){
+      if(!e.category) e.category = 'Uncategorised';
+      if(e.sex !== 'F' && e.sex !== 'M') e.sex = 'X';
+      return e;
+    });
+    p.bands = safeArr(p.bands);
+    p.requests = safeArr(p.requests);
+    p.checks = p.checks || {};
+  });
+  render();
+}
+boot();
+
+/* test hook */
+window.__PG = {
+  getState: function(){ return S; },
+  computeAll: computeAll,
+  computeMetrics: computeMetrics,
+  makeSampleEmployees: makeSampleEmployees,
+  parseCSV: parseCSV,
+  mapHeaders: mapHeaders,
+  addMonths: addMonths,
+  requestDueDate: requestDueDate,
+  reportDeadline: reportDeadline,
+  JOB_TEXT: JOB_TEXT,
+  COUNTRIES: COUNTRIES,
+  reset: function(){ S = initialState(); save(); render(); }
+};
+</script>
+</body>
+</html>
